@@ -7,6 +7,7 @@ export const SHORTCUTS = [
   [["3"], "Waiting on someone"],
   [["j", "k"], "Next / previous job"],
   [["Enter"], "Open the job"],
+  [["←", "→"], "Previous / next job, in the panel"],
   [["Esc"], "Clear filters, or close a panel"],
   [["?"], "Show this list"],
 ];

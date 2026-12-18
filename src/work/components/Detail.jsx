@@ -20,7 +20,7 @@ function whyLine(item) {
  * Everything about one job, one click away from the row. A native <dialog>,
  * so Esc, focus trapping and focus return come from the browser.
  */
-export default function Detail({ item, names, onClose }) {
+export default function Detail({ item, names, onClose, order = [], onOpen }) {
   const ref = useRef(null);
 
   useEffect(() => {
@@ -28,6 +28,15 @@ export default function Detail({ item, names, onClose }) {
     if (item && !dialog.open) dialog.showModal();
     if (!item && dialog.open) dialog.close();
   }, [item]);
+
+  // Step through jobs in list order without closing the panel.
+  const at = item ? order.indexOf(item.id) : -1;
+  const prevId = at > 0 ? order[at - 1] : null;
+  const nextId = at >= 0 && at < order.length - 1 ? order[at + 1] : null;
+  function onKeyDown(e) {
+    if (e.key === "ArrowRight" || e.key === "j") { if (nextId) { e.preventDefault(); onOpen(nextId); } }
+    if (e.key === "ArrowLeft" || e.key === "k") { if (prevId) { e.preventDefault(); onOpen(prevId); } }
+  }
 
   const owners = item ? item.owners.map((o) => names.get(o) ?? { initials: o, name: o, role: "" }) : [];
 
@@ -38,13 +47,19 @@ export default function Detail({ item, names, onClose }) {
       data-bucket={item?.bucket}
       aria-labelledby="drawer-title"
       onClose={onClose}
+      onKeyDown={onKeyDown}
       onClick={(e) => { if (e.target === ref.current) ref.current.close(); }}
     >
       {item && (
         <>
           <div className="drawer-head">
             <p className="drawer-id">{item.id}</p>
-            <button type="button" className="drawer-close" aria-label="Close details" onClick={() => ref.current.close()}>×</button>
+            <div className="drawer-nav">
+              {at >= 0 && <span className="drawer-pos">{at + 1} of {order.length}</span>}
+              <button type="button" className="drawer-step" aria-label="Previous job" disabled={!prevId} onClick={() => onOpen(prevId)}>‹</button>
+              <button type="button" className="drawer-step" aria-label="Next job" disabled={!nextId} onClick={() => onOpen(nextId)}>›</button>
+              <button type="button" className="drawer-close" aria-label="Close details" onClick={() => ref.current.close()}>×</button>
+            </div>
           </div>
           <h2 id="drawer-title">{item.title}</h2>
           <p className="drawer-why">{whyLine(item)}</p>

@@ -121,6 +121,11 @@ export default function App() {
   const visible = useMemo(() => applyFocus(base, state), [base, state]);
   const groups = useMemo(() => groupJobs(visible), [visible]);
   const tiles = useMemo(() => summarise(base), [base]);
+  // The order the list shows jobs in (folded Done excluded), for prev/next in the panel.
+  const order = useMemo(
+    () => groups.flatMap((g) => (g.id === "done" && !state.showDone ? [] : g.items.map((i) => i.id))),
+    [groups, state.showDone],
+  );
   const openItem = openId ? all.find((i) => i.id === openId) ?? null : null;
 
   useEffect(() => writeUrl(state), [state]);
@@ -199,7 +204,8 @@ export default function App() {
         {list}
       </main>
 
-      <Detail item={openItem} names={ready ? data.names : new Map()} onClose={() => setOpenId(null)} />
+      <Detail item={openItem} names={ready ? data.names : new Map()} order={order}
+              onOpen={setOpenId} onClose={() => setOpenId(null)} />
       <ShortcutsHelp open={helpOpen} onClose={() => setHelpOpen(false)} />
       <DemoSwitch dataset={state.dataset} onDataset={setDataset} />
     </>

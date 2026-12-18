@@ -458,6 +458,19 @@ h1 {
   cursor: pointer;
 }
 .drawer-close:hover { color: var(--ink); border-color: var(--ink-soft); }
+.drawer-nav { display: flex; align-items: center; gap: 6px; }
+.drawer-pos { margin-right: 6px; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.drawer-step {
+  width: 32px; height: 32px;
+  background: none;
+  border: 1px solid var(--rule);
+  border-radius: 50%;
+  font: 18px/1 var(--sans);
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+.drawer-step:hover:not(:disabled) { color: var(--ink); border-color: var(--ink-soft); }
+.drawer-step:disabled { opacity: 0.35; cursor: default; }
 .drawer h2 { margin: var(--s3) 0 var(--s2); font: 400 26px/1.2 var(--serif); }
 .drawer-why { margin: 0 0 var(--s4); font: italic 15px/1.45 var(--serif); color: var(--ink-soft); }
 .drawer[data-bucket="late"] .drawer-why { color: var(--late); }
