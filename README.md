@@ -4,7 +4,7 @@ A redesign of the **All work** screen of a production studio's work tracker: 50 
 Before, every job had the same visual weight, so late and blocked work was easy to miss. Now the screen opens on what's late.
 
 This is the **React + Vite** build. The same design also exists in plain HTML, CSS and JavaScript:
-[sumit-prajapat/automation-gif-frontend-assignment](https://github.com/sumit-prajapat/automation-gif-frontend-assignment).
+[sumit-prajapat/automation-gif-frontend-assignment](https://github.com/sumit-prajapat/automation-gif-frontend-assignment), live at [wyrd-jobs-plain.netlify.app](https://wyrd-jobs-plain.netlify.app/).
 This version ports it to React and adds the workspace improvements listed under [What the React version adds](#what-the-react-version-adds).
 
 **Live:** [wyrd-jobs-mgmt.netlify.app](https://wyrd-jobs-mgmt.netlify.app/) · workspace: [/work.html](https://wyrd-jobs-mgmt.netlify.app/work.html)
