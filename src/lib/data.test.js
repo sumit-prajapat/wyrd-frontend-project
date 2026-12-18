@@ -91,3 +91,20 @@ describe("the 5x generator", () => {
     expect(big.slice(0, 50)).toEqual(work.items);
   });
 });
+
+describe("at risk: due soon and not started", () => {
+  it("flags To do or Blocked jobs due in the next two days", () => {
+    expect(one({ due: "2026-11-21" }).isAtRisk).toBe(true);
+    expect(one({ due: "2026-11-22", status: "blocked" }).isAtRisk).toBe(true);
+  });
+  it("leaves out started work, today (already its own group), later dates and done", () => {
+    expect(one({ due: "2026-11-21", status: "in_progress" }).isAtRisk).toBe(false);
+    expect(one({ due: TODAY }).isAtRisk).toBe(false);
+    expect(one({ due: "2026-11-23" }).isAtRisk).toBe(false);
+    expect(one({ due: "2026-11-21", status: "done" }).isAtRisk).toBe(false);
+  });
+  it("finds the 4 at-risk jobs in the real data", () => {
+    const ids = decorate(work.items, work.today).filter((i) => i.isAtRisk).map((i) => i.id).sort();
+    expect(ids).toEqual(["WRD-107", "WRD-130", "WRD-133", "WRD-145"]);
+  });
+});

@@ -4,7 +4,7 @@ import { useTheme, ThemeSwitch } from "../lib/theme.jsx";
 import {
   INITIAL, DATASETS, FOCUSES, VIEWS, VIEW_IDS, inView, cleared, applyBaseFilters, applyFocus,
 } from "./filters.js";
-import Answers, { summarise } from "./components/Answers.jsx";
+import Answers, { summarise, RiskLine } from "./components/Answers.jsx";
 import Who from "./components/Who.jsx";
 import { Filters, ResultLine } from "./components/Filters.jsx";
 import JobList, { groupJobs, isGroupOpen } from "./components/JobList.jsx";
@@ -207,6 +207,7 @@ export default function App() {
         )}
         {ready && !isPage && !viewEmpty && (
           <>
+            <RiskLine items={base} active={state.focus === "risk"} onToggle={() => toggleFocus("risk")} />
             <SummaryBar tiles={tiles} focus={state.focus} onFocus={toggleFocus}
                         shown={visible.length} total={viewItems.length} visible={scrolledPast} />
             <Who items={base} people={data.people} owner={state.owner} onOwner={(owner) => update({ owner, expanded: [] })} />

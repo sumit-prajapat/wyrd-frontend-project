@@ -35,6 +35,25 @@ export function summarise(items) {
 }
 
 /**
+ * The early warning under the three numbers: secondary on purpose (the brief
+ * is three questions), but one click filters to the jobs that will be late
+ * tomorrow if nobody starts them.
+ */
+export function RiskLine({ items, active, onToggle }) {
+  const risky = items.filter((i) => i.isAtRisk);
+  if (!risky.length && !active) return null;
+  return (
+    <button type="button" className="risk-line" aria-pressed={active} onClick={onToggle}>
+      <span className="risk-icon" aria-hidden="true">!</span>
+      <span>
+        <strong>{risky.length} at risk</strong> · due in the next two days and not started yet
+      </span>
+      <span className="risk-go">{active ? "Show everything" : "Show them"}</span>
+    </button>
+  );
+}
+
+/**
  * The three headline numbers. Each one is a filter, so the number and the
  * list behind it always match.
  */

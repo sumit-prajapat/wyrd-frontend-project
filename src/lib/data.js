@@ -19,6 +19,7 @@ export const STATUS_LABELS = {
 };
 
 const PRIORITY_RANK = { urgent: 0, high: 1, normal: 2, low: 3 };
+export const RISK_DAYS = 2;
 const DAY = 86400000;
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -97,6 +98,9 @@ export function decorate(items, today) {
       withClient: item.status === "client_review",
       // "Stuck" = somebody else holds it. Worth counting even when it is also late.
       isStuck: !isDone && (item.status === "blocked" || item.status === "client_review"),
+      // At risk: due in the next RISK_DAYS days and nobody has started it (or it's blocked).
+      // Caught here, it can still be saved; tomorrow it's late.
+      isAtRisk: !isDone && days >= 1 && days <= RISK_DAYS && (item.status === "todo" || item.status === "blocked"),
       bucket: bucketFor(item, days),
       dueLabel: dueLabel(days, item.due),
       statusLabel: STATUS_LABELS[item.status],

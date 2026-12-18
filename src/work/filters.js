@@ -35,7 +35,7 @@ export function inView(items, view) {
   const types = VIEWS[view]?.types;
   return types ? items.filter((i) => types.includes(i.type)) : items;
 }
-export const FOCUSES = ["late", "today", "stuck"];
+export const FOCUSES = ["late", "today", "stuck", "risk"];
 
 export const INITIAL = {
   dataset: "real",     // real | empty | overloaded
@@ -55,12 +55,13 @@ export function cleared(state) {
   return { ...INITIAL, dataset: state.dataset, view: state.view };
 }
 
-export const FOCUS_LABELS = { late: "Late", today: "Due today", stuck: "Waiting on someone" };
+export const FOCUS_LABELS = { late: "Late", today: "Due today", stuck: "Waiting on someone", risk: "At risk" };
 
 const FOCUS_TEST = {
   late: (i) => i.isLate,
   today: (i) => i.isToday,
   stuck: (i) => i.isStuck,
+  risk: (i) => i.isAtRisk,
 };
 
 /** Filters that are *not* the headline tiles. The tile counts come from this

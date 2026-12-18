@@ -332,6 +332,40 @@ kbd {
 }
 .answers.is-empty .answer { cursor: default; opacity: 0.6; box-shadow: none; }
 
+/* At-risk line -------------------------------------------------------------- */
+.risk-line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  margin: -4px 0 16px;
+  padding: 9px 14px;
+  background: var(--today-bg);
+  border: 1px solid color-mix(in srgb, var(--today) 30%, transparent);
+  border-radius: 12px;
+  font-size: 13.5px;
+  color: var(--ink-soft);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.12s ease;
+}
+.risk-line strong { color: var(--today); }
+.risk-line:hover { border-color: var(--today); }
+.risk-line[aria-pressed="true"] { border-color: var(--today); box-shadow: 0 0 0 1px var(--today); }
+.risk-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--today);
+  color: var(--surface);
+  font: 800 12px/1 var(--display);
+}
+.risk-go { margin-left: auto; font-weight: 600; color: var(--ink); white-space: nowrap; }
+.tag-risk { color: var(--today); background: var(--today-bg); border-color: color-mix(in srgb, var(--today) 40%, transparent); }
+
 /* Sticky summary ----------------------------------------------------------- */
 .summary-bar {
   --bar-h: 50px;

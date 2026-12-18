@@ -13,6 +13,7 @@ export function Tags({ item }) {
       {item.priority !== "normal" && (
         <span className={`tag tag-priority-${item.priority}`}>{PRIORITY_TAG[item.priority]}</span>
       )}
+      {item.isAtRisk && <span className="tag tag-risk" title="Due within two days and not started">At risk</span>}
       <span className={`tag tag-status-${item.status}`}>{item.statusLabel}</span>
     </div>
   );

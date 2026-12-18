@@ -14,8 +14,9 @@ const FOCUS_MESSAGES = {
   late: ["Nothing is late", "Every open job is on or ahead of its due date."],
   today: ["Nothing lands today", "No open job is due today."],
   stuck: ["Nothing is held up", "No job is blocked or waiting on a client."],
+  risk: ["Nothing is at risk", "Everything due in the next two days has been started."],
 };
-const FOCUS_WORDS = { late: "late", today: "due today", stuck: "blocked or with the client" };
+const FOCUS_WORDS = { late: "late", today: "due today", stuck: "blocked or with the client", risk: "at risk" };
 
 export function NoMatch({ state, onClearAll }) {
   const onlyFocus = state.focus && !state.query.trim() &&
