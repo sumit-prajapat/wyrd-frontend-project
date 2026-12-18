@@ -1,0 +1,62 @@
+const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
+const isHot = (i) => i.priority === "urgent" || i.priority === "high";
+
+/** Count and one line of detail for each of the three questions. */
+export function summarise(items) {
+  const late = items.filter((i) => i.isLate);
+  const today = items.filter((i) => i.isToday);
+  const stuck = items.filter((i) => i.isStuck);
+  const oldest = late.reduce((worst, i) => Math.min(worst, i.days), 0);
+  const hotLate = late.filter(isHot).length;
+  const hotToday = today.filter(isHot).length;
+  const blocked = stuck.filter((i) => i.isBlocked).length;
+  const withClient = stuck.filter((i) => i.withClient).length;
+  return [
+    {
+      id: "late", label: "Late", count: late.length,
+      detail: late.length
+        ? `oldest ${plural(Math.abs(oldest), "day")}${hotLate ? ` · ${hotLate} high or urgent` : ""}`
+        : "nothing overdue",
+    },
+    {
+      id: "today", label: "Due today", count: today.length,
+      detail: today.length ? (hotToday ? `${hotToday} high or urgent` : "none urgent") : "nothing lands today",
+    },
+    {
+      id: "stuck", label: "Waiting on someone", count: stuck.length,
+      detail: stuck.length
+        ? [blocked && `${blocked} blocked`, withClient && `${withClient} with client`].filter(Boolean).join(" · ")
+        : "nothing held up",
+    },
+  ];
+}
+
+/**
+ * The three headline numbers. Each one is a filter, so the number and the
+ * list behind it always match.
+ */
+export default function Answers({ tiles, focus, onFocus, disabled }) {
+  return (
+    <section className={`answers${disabled ? " is-empty" : ""}`} aria-label="The three things to check first">
+      {tiles.map((tile) => {
+        const active = focus === tile.id;
+        return (
+          <button
+            key={tile.id}
+            type="button"
+            className="answer"
+            data-tone={tile.id}
+            aria-pressed={active}
+            disabled={disabled}
+            onClick={() => onFocus(tile.id)}
+          >
+            {active && <span className="answer-clear" aria-hidden="true">✕ clear</span>}
+            <span className="answer-figure">{tile.count}</span>
+            <span className="answer-label">{tile.label}</span>
+            <span className="answer-detail">{tile.detail}</span>
+          </button>
+        );
+      })}
+    </section>
+  );
+}

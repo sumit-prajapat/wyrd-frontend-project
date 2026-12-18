@@ -1,0 +1,64 @@
+import { FOCUS_LABELS } from "../filters.js";
+
+const uniq = (items, key) => [...new Set(items.map((i) => i[key]))].sort();
+
+/** Search plus three selects. Options come from the data, not a list in the code. */
+export function Filters({ items, people, state, onChange, searchRef }) {
+  const owners = new Set(items.flatMap((i) => i.owners));
+  const select = (key, label, allLabel, options) => (
+    <>
+      <label className="sr-only" htmlFor={`f-${key}`}>{label}</label>
+      <select
+        id={`f-${key}`}
+        className={state[key] !== "all" ? "is-set" : ""}
+        value={state[key]}
+        onChange={(e) => onChange({ [key]: e.target.value, expanded: [] })}
+      >
+        <option value="all">{allLabel}</option>
+        {options.map(([value, text]) => <option key={value} value={value}>{text}</option>)}
+      </select>
+    </>
+  );
+
+  return (
+    <form className="filters" role="search" onSubmit={(e) => e.preventDefault()}>
+      <label className="sr-only" htmlFor="f-query">Search jobs</label>
+      <input
+        ref={searchRef}
+        type="search"
+        id="f-query"
+        placeholder="Search title, brand or ID"
+        autoComplete="off"
+        value={state.query}
+        onChange={(e) => onChange({ query: e.target.value, expanded: [] })}
+        onKeyDown={(e) => { if (e.key === "Escape") onChange({ query: "" }); }}
+      />
+      {select("client", "Client", "All clients", uniq(items, "client").map((c) => [c, c]))}
+      {select("owner", "Person", "Everyone",
+        people.filter((p) => owners.has(p.initials)).map((p) => [p.initials, `${p.name} (${p.role})`]))}
+      {select("type", "Type of work", "All types", uniq(items, "type").map((t) => [t, t]))}
+    </form>
+  );
+}
+
+/** "Showing 12 of 50" plus one removable chip per active filter. */
+export function ResultLine({ shown, total, state, names, onClear }) {
+  const chips = [];
+  if (state.focus) chips.push(["focus", FOCUS_LABELS[state.focus]]);
+  if (state.client !== "all") chips.push(["client", state.client]);
+  if (state.owner !== "all") chips.push(["owner", names.get(state.owner)?.name ?? state.owner]);
+  if (state.type !== "all") chips.push(["type", state.type]);
+  if (state.query.trim()) chips.push(["query", `\u201C${state.query.trim()}\u201D`]);
+
+  return (
+    <p className="result-line" aria-live="polite">
+      <span>{chips.length ? `Showing ${shown} of ${total}` : `${total} jobs · open work first, done is folded away`}</span>
+      {chips.map(([key, label]) => (
+        <button key={key} type="button" className="chip" aria-label={`Remove filter: ${label}`} onClick={() => onClear(key)}>
+          {label}<span aria-hidden="true">×</span>
+        </button>
+      ))}
+      {chips.length > 1 && <button type="button" className="link-button" onClick={() => onClear("all")}>Clear all</button>}
+    </p>
+  );
+}
