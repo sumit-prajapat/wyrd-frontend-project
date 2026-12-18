@@ -256,6 +256,21 @@ h1 {
   color: var(--ink-soft);
 }
 .who-chip .count { font-variant-numeric: tabular-nums; }
+.load {
+  width: 36px;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--rule-soft);
+  overflow: hidden;
+}
+.load-open {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--faint);
+  overflow: hidden;
+}
+.load-late { display: block; height: 100%; background: var(--late); }
 .who-chip .late-count {
   color: var(--late);
   font-weight: 500;

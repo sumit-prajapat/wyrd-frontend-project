@@ -13,6 +13,7 @@ export default function Who({ items, people, owner, onOwner }) {
     })
     .filter((p) => p.open > 0)
     .sort((a, b) => b.late - a.late || b.open - a.open);
+  const most = Math.max(...rows.map((p) => p.open));
 
   return (
     <div className="who" aria-label="Open work by person">
@@ -28,6 +29,12 @@ export default function Who({ items, people, owner, onOwner }) {
         >
           <span className="avatar" aria-hidden="true">{p.initials}</span>
           <span>{p.name.split(" ")[0]}</span>
+          {/* Bar length: open work against the busiest person. Red part: how much of it is late. */}
+          <span className="load" aria-hidden="true">
+            <span className="load-open" style={{ width: `${(p.open / most) * 100}%` }}>
+              <span className="load-late" style={{ width: `${(p.late / p.open) * 100}%` }} />
+            </span>
+          </span>
           <span className="count">{p.open}</span>
           {p.late > 0 && <span className="late-count">{p.late} late</span>}
         </button>
