@@ -25,10 +25,11 @@ export function weekColumns(items, today) {
   return { late, days, later };
 }
 
-function Card({ item, names, onOpen }) {
+function Card({ item, names, onOpen, startId }) {
   return (
     <li>
-      <button type="button" className="wk-card" data-bucket={item.bucket} onClick={() => onOpen(item.id)}>
+      <button type="button" className={`wk-card${startId === item.id ? " is-start" : ""}`} data-bucket={item.bucket} onClick={() => onOpen(item.id)}>
+        {startId === item.id && <span className="start-badge">Start here</span>}
         <span className="wk-title">{item.title}</span>
         <span className="wk-meta">{item.client}</span>
         <span className="wk-foot">
@@ -47,24 +48,24 @@ function Card({ item, names, onOpen }) {
   );
 }
 
-function Column({ className = "", head, items, names, onOpen, empty }) {
+function Column({ className = "", head, items, names, onOpen, empty, startId }) {
   return (
     <section className={`wk-col ${className}`}>
       <header className="wk-head">{head}<span className="wk-count">{items.length}</span></header>
       {items.length
-        ? <ul className="wk-list">{items.map((i) => <Card key={i.id} item={i} names={names} onOpen={onOpen} />)}</ul>
+        ? <ul className="wk-list">{items.map((i) => <Card key={i.id} item={i} names={names} onOpen={onOpen} startId={startId} />)}</ul>
         : <p className="wk-empty">{empty}</p>}
     </section>
   );
 }
 
 /** When is the crunch? Late on the left, then the next seven days. */
-export default function Week({ items, today, names, onOpen, onShowLater }) {
+export default function Week({ items, today, names, onOpen, onShowLater, startId }) {
   const { late, days, later } = weekColumns(items, today);
   return (
     <div className="week layout-in">
       <div className="wk-scroll">
-        <Column className="wk-col-late" items={late} names={names} onOpen={onOpen} empty="Nothing late"
+        <Column className="wk-col-late" items={late} names={names} startId={startId} onOpen={onOpen} empty="Nothing late"
                 head={<span className="wk-day"><b>Late</b><small>past due</small></span>} />
         {days.map((d) => (
           <Column
@@ -72,6 +73,7 @@ export default function Week({ items, today, names, onOpen, onShowLater }) {
             className={`${d.n === 0 ? "wk-col-today" : ""}${d.weekend ? " wk-col-weekend" : ""}`}
             items={d.items}
             names={names}
+            startId={startId}
             onOpen={onOpen}
             empty={d.weekend ? "Weekend" : "Nothing due"}
             head={(

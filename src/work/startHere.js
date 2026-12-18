@@ -4,7 +4,7 @@
 //    unblocking it frees someone else to move, then priority decides.
 // 2. Nothing late: what's due today, urgent and high first.
 // 3. Nothing today: the most urgent at-risk job (due soon, not started).
-// Nothing in any of those: no pick, and the card says the day is clear.
+// Nothing in any of those: no pick, and no row is marked.
 
 const PRIORITY_WORD = { urgent: "urgent", high: "high priority" };
 

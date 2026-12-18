@@ -4,8 +4,7 @@ import { useTheme, ThemeSwitch } from "../lib/theme.jsx";
 import {
   INITIAL, DATASETS, FOCUSES, VIEWS, VIEW_IDS, inView, cleared, applyBaseFilters, applyFocus,
 } from "./filters.js";
-import Answers, { summarise, RiskLine } from "./components/Answers.jsx";
-import Who from "./components/Who.jsx";
+import Answers, { summarise } from "./components/Answers.jsx";
 import { Filters, ResultLine } from "./components/Filters.jsx";
 import JobList, { groupJobs, isGroupOpen } from "./components/JobList.jsx";
 import Detail from "./components/Detail.jsx";
@@ -15,7 +14,7 @@ import SummaryBar, { useScrolledPast } from "./components/SummaryBar.jsx";
 import Sidebar from "./components/Sidebar.jsx";
 import { Team, Hiring } from "./components/Team.jsx";
 import Icon from "./components/Icon.jsx";
-import StartHere from "./components/StartHere.jsx";
+import { pickFirst, reasonFor } from "./startHere.js";
 import Week, { weekColumns } from "./components/Week.jsx";
 import Toast from "./components/Toast.jsx";
 import { useEdits, applyEdits } from "./edits.js";
@@ -98,6 +97,11 @@ export default function App() {
   const visible = useMemo(() => applyFocus(base, state), [base, state]);
   const groups = useMemo(() => groupJobs(visible), [visible]);
   const tiles = useMemo(() => summarise(base), [base]);
+  // The one job to pick up first, from what's on screen; marked in the list.
+  const start = useMemo(() => {
+    const pick = pickFirst(visible);
+    return pick && { id: pick.item.id, reason: reasonFor(pick) };
+  }, [visible]);
   // The order jobs appear in on screen, for prev/next in the panel.
   const order = useMemo(() => {
     if (state.layout === "week" && ready) {
@@ -177,8 +181,8 @@ export default function App() {
   else if (state.view === "hiring") body = <Hiring onTeam={() => setView("admin")} />;
   else if (viewEmpty) body = <NoData />;
   else if (!visible.length) body = <NoMatch state={state} onClearAll={() => setState(cleared)} />;
-  else if (state.layout === "week") body = <Week key="week" items={visible} today={data.today} names={data.names} onOpen={setOpenId} onShowLater={() => update({ layout: "list" })} />;
-  else body = <JobList key="list" groups={groups} names={data.names} state={state} onChange={update} onOpen={setOpenId} />;
+  else if (state.layout === "week") body = <Week key="week" items={visible} today={data.today} names={data.names} startId={start?.id} onOpen={setOpenId} onShowLater={() => update({ layout: "list" })} />;
+  else body = <JobList key="list" groups={groups} names={data.names} state={state} onChange={update} onOpen={setOpenId} start={start} />;
 
   let note = "";
   if (isPage) note = viewDef.page === "team" ? "who is carrying what" : "internal";
@@ -243,18 +247,14 @@ export default function App() {
         )}
         {ready && !isPage && !viewEmpty && (
           <>
-            <StartHere items={visible} names={data.names} onOpen={setOpenId} />
-            <RiskLine items={base} active={state.focus === "risk"} onToggle={() => toggleFocus("risk")} />
             <SummaryBar tiles={tiles} focus={state.focus} onFocus={toggleFocus}
                         shown={visible.length} total={viewItems.length} visible={scrolledPast} />
-            <Who items={base} people={data.people} owner={state.owner} onOwner={(owner) => update({ owner, expanded: [] })} />
-            <Filters items={viewItems} people={data.people} state={state} onChange={update} searchRef={searchRef} />
-            <div className="list-bar">
-              <ResultLine shown={visible.length} total={viewItems.length} state={state} names={data.names} onClear={clear} />
+            <div className="toolbar">
+              <Filters items={viewItems} people={data.people} state={state} onChange={update} searchRef={searchRef} />
               <div className="list-tools">
                 <button type="button" className="export" onClick={exportCsv} disabled={!visible.length}
-                        title="Download the jobs in this view as a spreadsheet">
-                  Export CSV
+                        title="Download the jobs in this view as a spreadsheet (CSV)">
+                  <Icon name="download" size={16} /><span className="export-text">CSV</span>
                 </button>
                 <div className="switch" role="group" aria-label="Layout">
                   {[["list", "List"], ["week", "Week"]].map(([value, label]) => (
@@ -263,6 +263,7 @@ export default function App() {
                 </div>
               </div>
             </div>
+            <ResultLine shown={visible.length} total={viewItems.length} state={state} names={data.names} onClear={clear} />
           </>
         )}
 

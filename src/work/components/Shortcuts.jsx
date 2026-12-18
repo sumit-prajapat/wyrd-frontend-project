@@ -5,6 +5,7 @@ export const SHORTCUTS = [
   [["1"], "Late"],
   [["2"], "Due today"],
   [["3"], "Waiting on someone"],
+  [["4"], "At risk"],
   [["j", "k"], "Next / previous job"],
   [["Enter"], "Open the job"],
   [["←", "→"], "Previous / next job, in the panel"],
@@ -43,6 +44,7 @@ export function useShortcuts({ enabled, onFocus, onClearAll, onHelp, searchRef }
         case "1": h.onFocus("late"); break;
         case "2": h.onFocus("today"); break;
         case "3": h.onFocus("stuck"); break;
+        case "4": h.onFocus("risk"); break;
         case "j": case "ArrowDown":
           if (e.key === "ArrowDown" && !document.activeElement?.classList.contains("job-open")) return;
           e.preventDefault(); stepJob(1); break;

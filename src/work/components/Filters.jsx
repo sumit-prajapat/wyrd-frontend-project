@@ -3,9 +3,24 @@ import Icon from "./Icon.jsx";
 
 const uniq = (items, key) => [...new Set(items.map((i) => i[key]))].sort();
 
-/** Search plus three selects. Options come from the data, not a list in the code. */
+/** Each person's open and late jobs in this view, busiest-with-late first. */
+export function peopleLoad(items, people) {
+  const open = items.filter((i) => i.isOpen);
+  return people
+    .map((p) => {
+      const mine = open.filter((i) => i.owners.includes(p.initials));
+      return { ...p, open: mine.length, late: mine.filter((i) => i.isLate).length };
+    })
+    .filter((p) => items.some((i) => i.owners.includes(p.initials)))
+    .sort((a, b) => b.late - a.late || b.open - a.open || a.name.localeCompare(b.name));
+}
+
+/**
+ * Search plus three selects. Options come from the data, not a list in the
+ * code. The person list carries each one's open and late count, so "who's
+ * holding it up" is answered where you'd go to filter by them.
+ */
 export function Filters({ items, people, state, onChange, searchRef }) {
-  const owners = new Set(items.flatMap((i) => i.owners));
   const select = (key, label, allLabel, options) => (
     <>
       <label className="sr-only" htmlFor={`f-${key}`}>{label}</label>
@@ -40,7 +55,8 @@ export function Filters({ items, people, state, onChange, searchRef }) {
       </div>
       {select("client", "Client", "All clients", uniq(items, "client").map((c) => [c, c]))}
       {select("owner", "Person", "Everyone",
-        people.filter((p) => owners.has(p.initials)).map((p) => [p.initials, `${p.name} (${p.role})`]))}
+        peopleLoad(items, people).map((p) => [p.initials,
+          `${p.name} · ${p.open} open${p.late ? `, ${p.late} late` : ""}`]))}
       {select("type", "Type of work", "All types", uniq(items, "type").map((t) => [t, t]))}
     </form>
   );
@@ -56,8 +72,10 @@ export function ResultLine({ shown, total, state, names, onClear }) {
   if (state.query.trim()) chips.push(["query", `\u201C${state.query.trim()}\u201D`]);
 
   return (
-    <p className="result-line" aria-live="polite">
-      <span>{chips.length ? `Showing ${shown} of ${total}` : `${total} jobs · open work first, done is folded away`}</span>
+    <p className={`result-line${chips.length ? "" : " is-quiet"}`} aria-live="polite">
+      {/* With no filters the line has nothing to add on screen, but it still
+          tells screen readers how many jobs are listed. */}
+      <span className={chips.length ? "" : "sr-only"}>{chips.length ? `Showing ${shown} of ${total}` : `${total} jobs`}</span>
       {chips.map(([key, label]) => (
         <button key={key} type="button" className="chip" aria-label={`Remove filter: ${label}`} onClick={() => onClear(key)}>
           {label}<span aria-hidden="true">×</span>

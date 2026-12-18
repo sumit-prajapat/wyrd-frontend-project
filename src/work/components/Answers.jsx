@@ -19,6 +19,8 @@ export function summarise(items) {
   const hotToday = today.filter(isHot).length;
   const blocked = stuck.filter((i) => i.isBlocked).length;
   const withClient = stuck.filter((i) => i.withClient).length;
+  const risk = items.filter((i) => i.isAtRisk);
+  const riskBlocked = risk.filter((i) => i.isBlocked).length;
   return [
     {
       id: "late", label: "Late", count: late.length,
@@ -39,35 +41,23 @@ export function summarise(items) {
         ? [blocked && `${blocked} blocked`, withClient && `${withClient} with client`].filter(Boolean).join(" · ")
         : "nothing held up",
     },
+    {
+      // Not one of the brief's three questions, so the tile is drawn quieter,
+      // but it's the one that warns about tomorrow's late list.
+      id: "risk", label: "At risk", count: risk.length,
+      split: [[riskBlocked, "blocked"], [risk.length - riskBlocked, "not started"]],
+      detail: risk.length ? "due in 2 days, not started" : "nothing slipping",
+    },
   ];
 }
 
 /**
- * The early warning under the three numbers: secondary on purpose (the brief
- * is three questions), but one click filters to the jobs that will be late
- * tomorrow if nobody starts them.
- */
-export function RiskLine({ items, active, onToggle }) {
-  const risky = items.filter((i) => i.isAtRisk);
-  if (!risky.length && !active) return null;
-  return (
-    <button type="button" className="risk-line" aria-pressed={active} onClick={onToggle}>
-      <span className="risk-icon" aria-hidden="true">!</span>
-      <span>
-        <strong>{risky.length} at risk</strong> · due in the next two days and not started yet
-      </span>
-      <span className="risk-go">{active ? "Show everything" : "Show them"}</span>
-    </button>
-  );
-}
-
-/**
- * The three headline numbers. Each one is a filter, so the number and the
- * list behind it always match.
+ * The three headline numbers, plus at risk. Each one is a filter, so the
+ * number and the list behind it always match.
  */
 export default function Answers({ tiles, focus, onFocus, disabled, sectionRef }) {
   return (
-    <section ref={sectionRef} className={`answers${disabled ? " is-empty" : ""}`} aria-label="The three things to check first">
+    <section ref={sectionRef} className={`answers${disabled ? " is-empty" : ""}`} aria-label="What to check first">
       {tiles.map((tile) => {
         const active = focus === tile.id;
         return (

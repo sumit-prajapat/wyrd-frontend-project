@@ -29,11 +29,12 @@ export function Owners({ item, names }) {
   );
 }
 
-function JobRow({ item, names, onOpen, index }) {
+function JobRow({ item, names, onOpen, index, start }) {
   return (
-    <li className={`job${item.isDone ? " is-done" : ""}`} data-bucket={item.bucket}
+    <li className={`job${item.isDone ? " is-done" : ""}${start ? " is-start" : ""}`} data-bucket={item.bucket}
         style={{ "--i": Math.min(index, 10) }}>
       <div>
+        {start && <p className="start-mark"><span className="start-badge">Start here</span>{start.reason}</p>}
         <p className="job-title">
           <button type="button" className="job-open" onClick={() => onOpen(item.id)}>{item.title}</button>
         </p>
@@ -64,7 +65,17 @@ export function groupJobs(items) {
     .filter((g) => g.items.length);
 }
 
-export default function JobList({ groups, names, state, onChange, onOpen }) {
+/** Put the "start here" job at the top of its group, so it is the first row you read. */
+const startFirst = (items, id) => {
+  const at = items.findIndex((i) => i.id === id);
+  return at > 0 ? [items[at], ...items.slice(0, at), ...items.slice(at + 1)] : items;
+};
+
+/**
+ * The grouped list. `start` is { id, reason } for the one job to pick up
+ * first (see startHere.js): that row carries a "Start here" marker and why.
+ */
+export default function JobList({ groups, names, state, onChange, onOpen, start }) {
   return (
     <div className="layout-in">
       {groups.map((group) => {
@@ -74,7 +85,8 @@ export default function JobList({ groups, names, state, onChange, onOpen }) {
           ? { showDone: !state.showDone }
           : { collapsed: open ? [...state.collapsed, group.id] : state.collapsed.filter((id) => id !== group.id) });
         const expanded = state.expanded.includes(group.id);
-        const shown = !open ? [] : expanded ? group.items : group.items.slice(0, CAP);
+        const items = start ? startFirst(group.items, start.id) : group.items;
+        const shown = !open ? [] : expanded ? items : items.slice(0, CAP);
         const hidden = group.items.length - shown.length;
         return (
           <section key={group.id} className="group" data-group={group.id} aria-labelledby={`g-${group.id}`}>
@@ -93,7 +105,8 @@ export default function JobList({ groups, names, state, onChange, onOpen }) {
             </header>
             {shown.length > 0 && (
               <ul className="jobs">
-                {shown.map((item, index) => <JobRow key={item.id} item={item} names={names} onOpen={onOpen} index={index} />)}
+                {shown.map((item, index) => <JobRow key={item.id} item={item} names={names} onOpen={onOpen} index={index}
+                                                  start={start?.id === item.id ? start : null} />)}
               </ul>
             )}
             {open && hidden > 0 && (

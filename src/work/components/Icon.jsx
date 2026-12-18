@@ -11,6 +11,7 @@ const PATHS = {
   search: "M8.75 14.5a5.75 5.75 0 1 0 0-11.5 5.75 5.75 0 0 0 0 11.5zM17 17l-4.2-4.2",
   arrow: "M4 10h12M11 5l5 5-5 5",
   close: "M5 5l10 10M15 5L5 15",
+  download: "M10 3.5v9M6 9l4 4 4-4M4 16h12",
 };
 
 export default function Icon({ name, size = 18 }) {

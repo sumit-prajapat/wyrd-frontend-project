@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-const SHORT = { late: "late", today: "today", stuck: "waiting" };
+const SHORT = { late: "late", today: "today", stuck: "waiting", risk: "at risk" };
 
 /** True once the element has scrolled up and out of view. `ready` re-runs
  *  the observer once the element exists (it renders after the data loads). */
