@@ -47,6 +47,12 @@ function JobRow({ item, names, onOpen }) {
   );
 }
 
+/** Is this group showing its rows? Done is folded unless asked for; any
+ *  other group is open unless the person folded it. */
+export function isGroupOpen(id, state) {
+  return id === "done" ? state.showDone : !state.collapsed.includes(id);
+}
+
 /** Split the visible jobs into groups, in the order a person works through them. */
 export function groupJobs(items) {
   return BUCKETS
@@ -59,22 +65,27 @@ export default function JobList({ groups, names, state, onChange, onOpen }) {
     <div>
       {groups.map((group) => {
         const isDone = group.id === "done";
-        const open = isDone ? state.showDone : true;
+        const open = isGroupOpen(group.id, state);
+        const toggle = () => onChange(isDone
+          ? { showDone: !state.showDone }
+          : { collapsed: open ? [...state.collapsed, group.id] : state.collapsed.filter((id) => id !== group.id) });
         const expanded = state.expanded.includes(group.id);
         const shown = !open ? [] : expanded ? group.items : group.items.slice(0, CAP);
         const hidden = group.items.length - shown.length;
         return (
           <section key={group.id} className="group" data-group={group.id} aria-labelledby={`g-${group.id}`}>
             <header className="group-head">
-              <h2 id={`g-${group.id}`}>{group.label}</h2>
+              <h2 id={`g-${group.id}`}>
+                <button type="button" className="group-fold" aria-expanded={open} onClick={toggle}>
+                  <span className="chevron" aria-hidden="true" />
+                  {group.label}
+                </button>
+              </h2>
               <span className="group-count">{group.items.length}</span>
               {group.hint && <p className="group-hint">{group.hint}</p>}
-              {isDone && (
-                <button type="button" className="group-toggle" aria-expanded={open}
-                        onClick={() => onChange({ showDone: !state.showDone })}>
-                  {open ? "Hide" : "Show"}
-                </button>
-              )}
+              <button type="button" className="group-toggle" aria-hidden="true" tabIndex={-1} onClick={toggle}>
+                {open ? "Hide" : "Show"}
+              </button>
             </header>
             {shown.length > 0 && (
               <ul className="jobs">

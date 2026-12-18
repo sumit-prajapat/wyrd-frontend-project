@@ -11,7 +11,8 @@ export const INITIAL = {
   owner: "all",
   type: "all",
   query: "",
-  showDone: false,
+  showDone: false,     // Done starts folded away
+  collapsed: [],       // other group ids the person has folded
   expanded: [],        // group ids expanded past the cap
 };
 

@@ -318,6 +318,28 @@ h1 {
   cursor: pointer;
 }
 .group-toggle:hover { color: var(--ink); }
+.group-fold {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+.chevron {
+  width: 7px;
+  height: 7px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: translateY(-3px) rotate(45deg);
+  transition: transform 0.15s ease;
+  opacity: 0.6;
+}
+.group-fold[aria-expanded="false"] .chevron { transform: translateY(-1px) rotate(-45deg); }
+.group-fold:hover .chevron { opacity: 1; }
 .group[data-group="late"] h2 { color: var(--late); }
 .group[data-group="today"] h2 { color: var(--today); }
 .group[data-group="stuck"] h2 { color: var(--stuck); }

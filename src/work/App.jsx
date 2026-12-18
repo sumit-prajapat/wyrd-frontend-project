@@ -7,7 +7,7 @@ import {
 import Answers, { summarise } from "./components/Answers.jsx";
 import Who from "./components/Who.jsx";
 import { Filters, ResultLine } from "./components/Filters.jsx";
-import JobList, { groupJobs } from "./components/JobList.jsx";
+import JobList, { groupJobs, isGroupOpen } from "./components/JobList.jsx";
 import Detail from "./components/Detail.jsx";
 import { NoData, NoMatch, Loading, LoadError } from "./components/Messages.jsx";
 import { useShortcuts, ShortcutsHelp } from "./components/Shortcuts.jsx";
@@ -121,10 +121,10 @@ export default function App() {
   const visible = useMemo(() => applyFocus(base, state), [base, state]);
   const groups = useMemo(() => groupJobs(visible), [visible]);
   const tiles = useMemo(() => summarise(base), [base]);
-  // The order the list shows jobs in (folded Done excluded), for prev/next in the panel.
+  // The order the list shows jobs in (folded groups left out), for prev/next in the panel.
   const order = useMemo(
-    () => groups.flatMap((g) => (g.id === "done" && !state.showDone ? [] : g.items.map((i) => i.id))),
-    [groups, state.showDone],
+    () => groups.flatMap((g) => (isGroupOpen(g.id, state) ? g.items.map((i) => i.id) : [])),
+    [groups, state],
   );
   const openItem = openId ? all.find((i) => i.id === openId) ?? null : null;
 
