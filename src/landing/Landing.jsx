@@ -7,7 +7,7 @@ import afterDark from "../../docs/after-laptop-dark.png";
 
 // Repo links. The React build and the plain HTML/CSS/JS build are two takes
 // on the same brief; each page points to the other.
-export const REPO_URL = "https://github.com/sumit-prajapat/wyrd-all-work-react";
+export const REPO_URL = "https://github.com/sumit-prajapat/wyrd-frontend-project";
 export const PLAIN_URL = "https://github.com/sumit-prajapat/automation-gif-frontend-assignment";
 
 // Shown until the data arrives, and kept if it can't be loaded.
