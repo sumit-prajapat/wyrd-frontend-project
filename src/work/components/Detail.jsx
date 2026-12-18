@@ -21,7 +21,7 @@ function whyLine(item) {
  * Everything about one job, one click away from the row. A native <dialog>,
  * so Esc, focus trapping and focus return come from the browser.
  */
-export default function Detail({ item, names, onClose, order = [], onOpen }) {
+export default function Detail({ item, names, onClose, order = [], onOpen, edit = {}, onAct }) {
   const ref = useRef(null);
 
   useEffect(() => {
@@ -35,6 +35,7 @@ export default function Detail({ item, names, onClose, order = [], onOpen }) {
   const prevId = at > 0 ? order[at - 1] : null;
   const nextId = at >= 0 && at < order.length - 1 ? order[at + 1] : null;
   function onKeyDown(e) {
+    if (e.target.tagName === "TEXTAREA" || e.target.tagName === "INPUT") return; // typing a note
     if (e.key === "ArrowRight" || e.key === "j") { if (nextId) { e.preventDefault(); onOpen(nextId); } }
     if (e.key === "ArrowLeft" || e.key === "k") { if (prevId) { e.preventDefault(); onOpen(prevId); } }
   }
@@ -68,7 +69,10 @@ export default function Detail({ item, names, onClose, order = [], onOpen }) {
           <dl className="drawer-facts">
             <div>
               <dt>Due</dt>
-              <dd><time dateTime={item.due}>{formatLongDate(item.due, true)}</time> <span className="drawer-due">{item.dueLabel}</span></dd>
+              <dd>
+                <time dateTime={item.due}>{formatLongDate(item.due, true)}</time> <span className="drawer-due">{item.dueLabel}</span>
+                {edit.snoozed && <span className="drawer-was">Snoozed here, was due {formatLongDate(item.originalDue)}</span>}
+              </dd>
             </div>
             <div><dt>Status</dt><dd>{item.statusLabel}</dd></div>
             <div><dt>Priority</dt><dd>{PRIORITY_LABELS[item.priority] ?? item.priority}</dd></div>
@@ -76,6 +80,32 @@ export default function Detail({ item, names, onClose, order = [], onOpen }) {
             <div><dt>Brand</dt><dd>{item.brand}</dd></div>
             <div><dt>Type</dt><dd>{item.type}</dd></div>
           </dl>
+          <div className="drawer-actions">
+            {!item.isDone && (
+              <button type="button" className="act act-primary" onClick={() => onAct(item, "done", true)}>✓ Mark done</button>
+            )}
+            {edit.done && (
+              <button type="button" className="act" onClick={() => onAct(item, "done", false)}>Reopen</button>
+            )}
+            {!item.isDone && (item.isLate || item.isToday) && !edit.snoozed && (
+              <button type="button" className="act" onClick={() => onAct(item, "snooze", true)}>Snooze to tomorrow</button>
+            )}
+            {edit.snoozed && (
+              <button type="button" className="act" onClick={() => onAct(item, "snooze", false)}>Undo snooze</button>
+            )}
+          </div>
+          <label className="drawer-sub" htmlFor="job-note">Note</label>
+          <textarea
+            key={item.id}
+            id="job-note"
+            className="drawer-note"
+            rows={3}
+            placeholder="Who you chased, what's blocking it…"
+            defaultValue={edit.note ?? ""}
+            onChange={(e) => onAct(item, "note", e.target.value)}
+          />
+          <p className="drawer-local">Actions and notes are saved on this device only. The shared data isn't changed.</p>
+
           <h3 className="drawer-sub">{owners.length === 1 ? "Owner" : "Owners"}</h3>
           <ul className="drawer-owners">
             {owners.map((p) => (

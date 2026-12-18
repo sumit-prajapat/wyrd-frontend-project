@@ -1038,6 +1038,78 @@ kbd {
 .drawer-owner-name { display: block; font-weight: 600; }
 .drawer-owner-role { display: block; font: italic 400 15px var(--serif); color: var(--muted); }
 
+/* Actions saved on this device ------------------------------------------------ */
+.drawer-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 18px; }
+.act {
+  padding: 9px 14px;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  font: 600 13px/1 var(--sans);
+  color: var(--ink);
+  cursor: pointer;
+}
+.act:hover { border-color: var(--ink); }
+.act-primary { background: var(--ink); border-color: var(--ink); color: var(--surface); }
+.act-primary:hover { opacity: 0.9; }
+.drawer-note {
+  display: block;
+  width: 100%;
+  margin: 0 0 6px;
+  padding: 10px 12px;
+  background: var(--surface-2);
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  font: 14px/1.45 var(--sans);
+  color: var(--ink);
+  resize: vertical;
+}
+.drawer-note:focus { outline: none; border-color: var(--ink-soft); box-shadow: 0 0 0 3px color-mix(in srgb, var(--focus) 25%, transparent); }
+.drawer-local { margin: 0 0 22px; font-size: 12px; color: var(--muted); }
+label.drawer-sub { display: block; }
+.drawer-was { display: block; margin-top: 2px; font-size: 12.5px; color: var(--muted); font-weight: 400; }
+.tag-edited { color: var(--ink-soft); border-style: dashed; }
+.reset-edits {
+  width: 100%;
+  margin-top: 10px;
+  padding: 8px;
+  background: none;
+  border: 1px dashed var(--side-line);
+  border-radius: 10px;
+  font: 500 12px var(--sans);
+  color: var(--side-soft);
+  cursor: pointer;
+}
+.reset-edits:hover { color: var(--side-ink); border-color: var(--side-muted); }
+
+.toast-region { position: fixed; left: 50%; bottom: 24px; z-index: 60; transform: translateX(-50%); }
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  max-width: min(520px, calc(100vw - 32px));
+  padding: 11px 12px 11px 18px;
+  background: var(--side-bg);
+  color: var(--side-ink);
+  border: 1px solid var(--side-line);
+  border-radius: 999px;
+  box-shadow: var(--shadow-lg);
+  font-size: 13.5px;
+  animation: toast-in 0.22s ease-out;
+}
+.toast span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.toast button {
+  flex-shrink: 0;
+  padding: 6px 12px;
+  background: var(--brand);
+  color: var(--brand-ink);
+  border: 0;
+  border-radius: 999px;
+  font: 700 12.5px/1 var(--sans);
+  cursor: pointer;
+}
+@keyframes toast-in { from { opacity: 0; transform: translateY(10px); } }
+
 /* Shortcuts help ---------------------------------------------------------- */
 .help {
   width: min(420px, calc(100% - 32px));

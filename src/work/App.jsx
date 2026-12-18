@@ -17,6 +17,8 @@ import { Team, Hiring } from "./components/Team.jsx";
 import Icon from "./components/Icon.jsx";
 import StartHere from "./components/StartHere.jsx";
 import Week, { weekColumns } from "./components/Week.jsx";
+import Toast from "./components/Toast.jsx";
+import { useEdits, applyEdits } from "./edits.js";
 
 // The view lives in the URL: ?view=post&focus=late&client=Kestrel+Motors
 // opens exactly that, so any filtered view can be shared or bookmarked.
@@ -51,15 +53,7 @@ function useWorkData() {
   const [data, setData] = useState({ status: "loading" });
   useEffect(() => {
     loadData()
-      .then((d) => setData({
-        status: "ready",
-        ...d,
-        sets: {
-          real: decorate(d.items, d.today),
-          empty: [],
-          overloaded: decorate(multiply(d.items, 5), d.today),
-        },
-      }))
+      .then((d) => setData({ status: "ready", ...d, big: multiply(d.items, 5) }))
       .catch((error) => setData({ status: "error", error }));
   }, []);
   return data;
@@ -83,7 +77,16 @@ export default function App() {
   const toggleFocus = (id) => setState((s) => ({ ...s, focus: s.focus === id ? null : id, expanded: [] }));
 
   const ready = data.status === "ready";
-  const all = ready ? data.sets[state.dataset] : [];
+  const { edits, change, reset: resetEdits, count: editCount } = useEdits();
+  const [toast, setToast] = useState(null);
+  // Edits made on this device are applied before decorating, so every
+  // count, group and view follows them.
+  const sets = useMemo(() => (ready ? {
+    real: decorate(applyEdits(data.items, edits, data.today), data.today),
+    empty: [],
+    overloaded: decorate(applyEdits(data.big, edits, data.today), data.today),
+  } : null), [ready, data, edits]);
+  const all = ready ? sets[state.dataset] : [];
   const viewDef = VIEWS[state.view];
   const isPage = Boolean(viewDef.page);                 // Admin / Hiring: not the triage list
   const viewItems = useMemo(() => inView(all, state.view), [all, state.view]);
@@ -137,6 +140,20 @@ export default function App() {
   const setClient = (client) => go(isPage ? { client, view: "all" } : { client });
   const setDataset = (dataset) => { setState({ ...INITIAL, dataset, view: state.view }); setNavOpen(false); };
 
+  function act(item, action, value) {
+    const before = edits[item.id] ?? {};
+    const restore = () => change(item.id, { done: before.done, snoozed: before.snoozed, note: before.note });
+    if (action === "done") {
+      change(item.id, { done: value });
+      setToast({ id: Date.now(), text: value ? `Marked done: ${item.title}` : `Reopened: ${item.title}`, undo: restore });
+    } else if (action === "snooze") {
+      change(item.id, { snoozed: value });
+      setToast({ id: Date.now(), text: value ? "Snoozed to tomorrow" : "Back on its original date", undo: restore });
+    } else if (action === "note") {
+      change(item.id, { note: value });
+    }
+  }
+
   function clear(key) {
     if (key === "all") setState(cleared);
     else update({ [key]: key === "focus" ? null : key === "query" ? "" : "all" });
@@ -173,6 +190,8 @@ export default function App() {
         onDataset={setDataset}
         open={navOpen}
         onClose={() => setNavOpen(false)}
+        editCount={editCount}
+        onResetEdits={() => { resetEdits(); setToast({ id: Date.now(), text: "Your changes on this device were cleared" }); }}
       />
 
       <main className={`main${scrolledPast && !viewEmpty && !isPage ? " bar-on" : ""}`}>
@@ -236,7 +255,9 @@ export default function App() {
       </main>
 
       <Detail item={openItem} names={ready ? data.names : new Map()} order={order}
+              edit={openItem ? edits[openItem.id] : undefined} onAct={act}
               onOpen={setOpenId} onClose={() => setOpenId(null)} />
+      <Toast toast={toast} onDismiss={() => setToast(null)} />
       <ShortcutsHelp open={helpOpen} onClose={() => setHelpOpen(false)} />
     </>
   );

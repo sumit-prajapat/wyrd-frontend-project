@@ -32,6 +32,7 @@ function NavItem({ id, current, counts, onView }) {
  */
 export default function Sidebar({
   view, client, viewCounts, clientCounts, clients, onView, onClient, dataset, onDataset, open, onClose,
+  editCount = 0, onResetEdits,
 }) {
   return (
     <>
@@ -82,6 +83,11 @@ export default function Sidebar({
               <button key={value} type="button" aria-pressed={dataset === value} onClick={() => onDataset(value)}>{label}</button>
             ))}
           </div>
+          {editCount > 0 && (
+            <button type="button" className="reset-edits" onClick={onResetEdits}>
+              Reset my changes ({editCount})
+            </button>
+          )}
         </div>
       </aside>
     </>
