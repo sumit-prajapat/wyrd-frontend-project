@@ -1,0 +1,135 @@
+# All work: "What do I do first?" (React version)
+
+A redesign of the **All work** screen of a production studio's work tracker: 50 jobs, 5 clients.
+Before, every job had the same visual weight, so late and blocked work was easy to miss. Now the screen opens on what's late.
+
+This is the **React + Vite** build. The same design also exists in plain HTML, CSS and JavaScript:
+[sumit-prajapat/automation-gif-frontend-assignment](https://github.com/sumit-prajapat/automation-gif-frontend-assignment).
+This version ports it to React and adds the workspace improvements listed under [What the React version adds](#what-the-react-version-adds).
+
+**Live:** _add your Netlify link here_
+
+| Laptop | Phone |
+| --- | --- |
+| ![Laptop, light theme](docs/after-laptop-light.png) | ![Phone](docs/after-phone.png) |
+
+| Dark theme | Click a job for the detail panel |
+| --- | --- |
+| ![Laptop, dark theme](docs/after-laptop-dark.png) | ![Detail panel](docs/after-detail.png) |
+
+Starting point for comparison: [docs/starting-screen.png](docs/starting-screen.png)
+
+The site opens on a one-page overview (`/`) with the three questions, before and after, and the key decisions. Its **Explore the workspace** button leads to the redesigned screen itself at `/work.html`.
+
+---
+
+## The note
+
+### The 3 questions someone has at 10 am
+
+1. **What's already late, and how late is it?**
+2. **What has to go out today?**
+3. **What's stuck with someone else, and who's holding it?**
+
+All three are answered by the three numbers at the top of the page. Each number is also a button that filters the list, so the number and the list behind it always match.
+
+### What I removed
+
+- **"Normal" priority.** 24 of the 50 jobs are normal, so printing the word on every row was noise. Only Urgent, High and Low now show as tags. No tag means normal.
+- **Pills on routine tags.** "To do", "In progress" and "Low" sit on half the rows and were outlined like "Blocked". They're now plain grey text. Only tags that change what you do next keep a pill: Urgent, High, Blocked, With client.
+- **The column headers and the 9-column table.** A table gives every column equal weight. The new rows give most of the weight to the title and the due date.
+- **Raw due dates as the main label.** "Nov 17" makes you do date arithmetic. The row now says **"3 days late"**, **"Due today"** or **"Fri Nov 27"**. The exact date, with the weekday and year, is one click away in the detail panel.
+
+### What I grouped
+
+- **Jobs are grouped by urgency:** Late → Due today → Waiting on someone → Next 7 days → Later → Done. That's the order you'd work through them. Each job appears in exactly one group, and tags keep the rest of its status. For example, a late job that is also blocked still shows a **Blocked** tag.
+- **Client, brand, type and ID** go on one quiet line under the title. They help you recognise a job but rarely decide what to do first.
+- **Owners** are shown as initials, with full names on hover and for screen readers.
+- **Workload by person:** a strip under the numbers shows each person's open jobs and how many of them are late, with a small bar (length: open work against the busiest person; red part: the late share). Clicking a person filters to their jobs.
+
+### What I moved or hid behind a click
+
+- **Detail behind a click.** Clicking a job opens a side panel with what the row leaves out: owners' full names and roles, the exact due date and one sentence on why the job is in its group ("3 days late: it was due Tuesday 17 Nov. With the client: waiting on their feedback."). It's a native `<dialog>`, so Esc closes it and focus goes back to the row.
+- **Today's date moved to the top.** Every "late" and "due today" is relative to it, so the subtitle now opens with **Friday 20 Nov**.
+- **The demo-data switch** (Real / Empty / 5×) only matters to reviewers, so it moved out of the top bar to the foot of the sidebar on a laptop, and below the list on a phone.
+- **Group headings stay pinned** while you scroll, so in the 5× state you always know whether you're reading Late or Later.
+- **Done** (9 jobs) is folded away at the bottom, one click to open. Finished work isn't what you open this screen for. Any other group can be folded the same way, by clicking its heading.
+- **The three headline numbers** moved from nowhere to the top of the page.
+- **Long groups** in the 5× state show their top 12 jobs and a "Show all 36 late" button. This keeps one huge group from pushing "Due today" off the screen.
+- **Client links in the sidebar** now act as filters. On phones the sidebar is hidden, and the same filter is in the Client dropdown.
+
+### Choices worth explaining
+
+- **Colour only means status:** red for late, amber for today, purple for waiting on someone, green for done. Late rows also get a tinted background and a red edge, so you can spot them without reading the text.
+- **Sort order inside a group:** priority first, then the soonest date. The group already tells you how urgent a job is; the sort decides which job comes first. **Late is the exception:** it sorts by how late, most overdue first, with priority breaking ties. The question there is "how late", and priority-first made the column read 3, 2, 4, 4, 3, 2 days late. The Urgent/High tag still marks priority on the row.
+- **The "Waiting on someone" number (12) is larger than its group (7).** Five of the waiting jobs are also late or due today, so they sit in those groups. Clicking the number shows all 12.
+- **The headline numbers follow the filters** (pick Kestrel Motors and you see Kestrel's numbers). Clicking one number never zeroes the other two.
+- I kept the starter's look (warm paper, Newsreader serif) and changed the hierarchy instead. All spacing comes from one 4px scale in `src/styles/tokens.css`.
+
+### States
+
+Use the **Demo data** switch (foot of the sidebar on a laptop, below the list on a phone), or link straight to a state:
+- Normal: `/work.html`
+- Empty: `/work.html?state=empty`. The numbers read 0 and are disabled, the filters are hidden because there's nothing to filter, and a message explains what will appear here.
+- Overloaded (5×, 250 jobs): `/work.html?state=overloaded`. These rows are generated from the real 50 with shifted dates and some varied statuses and priorities. The generator is deterministic, so the state looks the same on every visit.
+
+The page also handles a filter that matches nothing (a different message from "no data"), a loading state, and a failed fetch.
+
+### Fields added
+
+None in the JSON. Everything new (days late, due label, urgency group, "waiting on someone") is calculated in `js/data.js` from `due`, `status` and `today`. Dates are read as UTC, so a job never changes group because of the viewer's timezone.
+
+## What the React version adds
+
+Ported first with the same design and behaviour, then improved one commit at a time:
+
+- **The whole view lives in the URL.** `/work.html?client=Kestrel+Motors&focus=late` opens exactly that, so a filtered view can be shared or bookmarked. Empty values stay out of the URL.
+- **Keyboard shortcuts.** `/` search · `1` `2` `3` the three numbers · `j` / `k` move between jobs · `Enter` open · `Esc` clear filters · `?` show the list. They stay quiet while you type in a field, and the hint is hidden on phones.
+- **A slim summary bar** pins to the top once the three big numbers scroll away, with the same counts (still filters), the result count and a way back to the top. Group headings pin just below it. This matters most in the 5× state, where the numbers are a long scroll back up.
+- **Previous / next in the detail panel**, with buttons or arrow keys and a "3 of 41" position, in the same order as the list. Working through the late jobs no longer means closing and reopening the panel.
+- **A workload bar on each person**, so "who is overloaded" reads without comparing numbers.
+- **Any group can be folded**, not just Done. Once the late jobs are handled, fold them and "Due today" moves up.
+- **Contrast.** The muted grey measured 3.0:1 on the page and 2.8:1 on late rows. It now passes WCAG AA (4.5:1) on every light surface. The faintest grey is kept for separators only.
+
+
+### How I used AI
+
+_Write this section yourself, so it is accurate. Things worth covering:_
+- _which tools you used (Claude in Antigravity) and for what: porting the plain version to React, proposing and building the improvements above, and checking each change with screenshots at laptop and phone sizes;_
+- _what you decided yourself, and what you checked or changed;_
+- _what you'd do differently._
+
+---
+
+## Run it
+
+```bash
+npm install
+npm run dev        # http://localhost:5173 (overview) and /work.html (workspace)
+npm run build      # production build into dist/
+npm run preview    # serve the production build
+```
+
+## Deploy
+
+`netlify.toml` already sets the build: on Netlify, "Add new site → Import an existing project", pick this repo, and the build command (`npm run build`) and publish directory (`dist`) are filled in from it.
+On Vercel: framework preset **Vite**, the defaults are right.
+
+## Code map
+
+| File | What it does |
+| --- | --- |
+| `index.html`, `src/landing/` | Overview page. Its numbers come from the real data, with the same rules as the workspace |
+| `work.html`, `src/work/App.jsx` | The workspace: loads the data, holds the view state, keeps it in the URL |
+| `src/work/filters.js` | The view state and the filter rules, as pure functions |
+| `src/work/components/` | One component per part of the screen: `Answers`, `SummaryBar`, `Who`, `Filters`, `JobList`, `Detail`, `Shortcuts`, `Messages` |
+| `src/lib/data.js` | Loads the JSON, works out urgency, sorts, builds the 5× data (unchanged from the plain version) |
+| `src/lib/theme.jsx` | Light / Auto / Dark, remembered across both pages |
+| `src/styles/tokens.css`, `src/work/app.css` | Colours (light and dark), type, spacing scale; layout and components |
+
+## The data
+
+- `data/work-items.json`: `today` (treated as the current date, 2026-11-20) and the 50 `items`. Each has `id`, `title`, `client`, `brand`, `type`, `status` (`todo`, `in_progress`, `client_review`, `blocked`, `done`), `priority` (`low`, `normal`, `high`, `urgent`), `owners` (initials) and `due` (YYYY-MM-DD).
+- `data/people-and-clients.json`: who the initials belong to, and each client's brands.
+
+The JSON is imported with Vite's `?url`, so it is still fetched at runtime (with real loading and error states) rather than baked into the bundle. All names, clients and brands are made up.

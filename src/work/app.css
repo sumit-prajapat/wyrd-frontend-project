@@ -806,6 +806,7 @@ kbd {
   .summary-pill { padding: 5px 8px; }
   .summary-count { display: none; }
   .summary-top { margin-left: auto; }
+  .kbd-hint { display: none; }
   .job { padding: var(--s3) var(--s2) var(--s3) var(--s3); gap: var(--s2) var(--s3); }
   .job-title { font-size: 14px; }
   .job-meta { white-space: normal; }
