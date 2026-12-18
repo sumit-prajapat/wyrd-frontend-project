@@ -1,4 +1,5 @@
-// Theme: follows the system by default and remembers an explicit choice.
+// Theme: light by default, whatever the visitor's system is set to. Light,
+// Auto (follow the system) and Dark are all remembered once picked.
 // The same key is used on both pages, so a choice made on one carries to the
 // other. index.html and work.html apply the stored theme in an inline script
 // before React loads, so there is no flash of the wrong theme.
@@ -14,9 +15,9 @@ const CHOICES = [
 function readChoice() {
   try {
     const v = localStorage.getItem(KEY);
-    return v === "light" || v === "dark" ? v : "system";
+    return v === "dark" || v === "system" ? v : "light";
   } catch {
-    return "system"; // storage blocked: just follow the system
+    return "light"; // storage blocked: use the default
   }
 }
 
@@ -27,8 +28,7 @@ export function useTheme() {
     if (choice === "system") root.removeAttribute("data-theme");
     else root.setAttribute("data-theme", choice);
     try {
-      if (choice === "system") localStorage.removeItem(KEY);
-      else localStorage.setItem(KEY, choice);
+      localStorage.setItem(KEY, choice);
     } catch { /* the choice just won't persist */ }
   }, [choice]);
   return [choice, setChoice];

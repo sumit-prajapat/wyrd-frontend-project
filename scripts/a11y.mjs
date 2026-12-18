@@ -67,6 +67,11 @@ const cases = [
 const seen = new Map(); let total = 0;
 for (const scheme of ["light", "dark"]) {
   await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: scheme }] });
+  // The site opens in light whatever the system says, so pick the theme the
+  // way a visitor would: it is stored and applies to every page after.
+  await send("Page.navigate", { url: BASE + "/index.html" });
+  await sleep(800);
+  await evaluate(`localStorage.setItem("allwork.theme", "${scheme}"); 1`);
   for (const [name, path, setup = "", width = 1280] of cases) {
     await send("Emulation.setDeviceMetricsOverride", { width, height: 900, deviceScaleFactor: 1, mobile: width < 600 });
     await send("Page.navigate", { url: BASE + path });

@@ -155,7 +155,7 @@ On Vercel: framework preset **Vite**, the defaults are right.
 | `*.test.js` | Unit tests next to the code they test |
 | `scripts/a11y.mjs` | The axe-core accessibility audit |
 | `src/lib/data.js` | Loads the JSON, works out urgency and at-risk, sorts, builds the 5× data |
-| `src/lib/theme.jsx` | Light / Auto / Dark, remembered across both pages |
+| `src/lib/theme.jsx` | Light / Auto / Dark: opens in light, remembers the choice across both pages |
 | `src/styles/tokens.css`, `src/work/app.css` | Colours (light and dark), type, spacing scale; layout and components |
 
 ## The data
