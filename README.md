@@ -7,7 +7,7 @@ This is the **React + Vite** build. The same design also exists in plain HTML, C
 [sumit-prajapat/automation-gif-frontend-assignment](https://github.com/sumit-prajapat/automation-gif-frontend-assignment).
 This version ports it to React and adds the workspace improvements listed under [What the React version adds](#what-the-react-version-adds).
 
-**Live:** _add your Netlify link here_
+**Live:** [wyrd-jobs-mgmt.netlify.app](https://wyrd-jobs-mgmt.netlify.app/) · workspace: [/work.html](https://wyrd-jobs-mgmt.netlify.app/work.html)
 
 | Laptop | Phone |
 | --- | --- |
