@@ -15,6 +15,7 @@ import SummaryBar, { useScrolledPast } from "./components/SummaryBar.jsx";
 import Sidebar from "./components/Sidebar.jsx";
 import { Team, Hiring } from "./components/Team.jsx";
 import Icon from "./components/Icon.jsx";
+import StartHere from "./components/StartHere.jsx";
 
 // The view lives in the URL: ?view=post&focus=late&client=Kestrel+Motors
 // opens exactly that, so any filtered view can be shared or bookmarked.
@@ -207,6 +208,7 @@ export default function App() {
         )}
         {ready && !isPage && !viewEmpty && (
           <>
+            <StartHere items={visible} names={data.names} onOpen={setOpenId} />
             <RiskLine items={base} active={state.focus === "risk"} onToggle={() => toggleFocus("risk")} />
             <SummaryBar tiles={tiles} focus={state.focus} onFocus={toggleFocus}
                         shown={visible.length} total={viewItems.length} visible={scrolledPast} />
