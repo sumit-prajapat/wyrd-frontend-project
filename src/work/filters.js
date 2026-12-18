@@ -40,6 +40,7 @@ export const FOCUSES = ["late", "today", "stuck", "risk"];
 export const INITIAL = {
   dataset: "real",     // real | empty | overloaded
   view: "all",         // a key of VIEWS
+  layout: "list",      // list | week
   focus: null,         // late | today | stuck: set by the headline tiles
   client: "all",
   owner: "all",
@@ -50,9 +51,9 @@ export const INITIAL = {
   expanded: [],        // group ids expanded past the cap
 };
 
-/** Filters go back to their starting values; the dataset and view stay. */
+/** Filters go back to their starting values; the dataset, view and layout stay. */
 export function cleared(state) {
-  return { ...INITIAL, dataset: state.dataset, view: state.view };
+  return { ...INITIAL, dataset: state.dataset, view: state.view, layout: state.layout };
 }
 
 export const FOCUS_LABELS = { late: "Late", today: "Due today", stuck: "Waiting on someone", risk: "At risk" };

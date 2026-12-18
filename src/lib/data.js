@@ -40,6 +40,18 @@ export function formatDue(iso) {
   return `${MONTHS[m - 1]} ${d}`;
 }
 
+/** The ISO date `n` days after `iso` (UTC, like everything else here). */
+export function addDays(iso, n) {
+  return new Date(toUTC(iso) + n * DAY).toISOString().slice(0, 10);
+}
+
+/** "Sat", "21", "Nov" pieces for a calendar header. */
+export function dayParts(iso) {
+  const [, m, d] = iso.split("-").map(Number);
+  const weekday = new Date(toUTC(iso)).getUTCDay();
+  return { weekday: WEEKDAYS[weekday], day: d, month: MONTHS[m - 1], weekend: weekday === 0 || weekday === 6 };
+}
+
 const WEEKDAYS_LONG = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
 /** "Friday 20 Nov" (or "Friday 20 Nov 2026" with year). Every "late" and

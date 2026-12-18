@@ -34,7 +34,7 @@ describe("filters", () => {
     expect(applyFocus(all, withState({ focus: "stuck" }))).toHaveLength(12);
   });
   it("clearing keeps the dataset and the view", () => {
-    const next = cleared(withState({ dataset: "overloaded", view: "post", client: "X", focus: "late", query: "q" }));
-    expect(next).toEqual(withState({ dataset: "overloaded", view: "post" }));
+    const next = cleared(withState({ dataset: "overloaded", view: "post", layout: "week", client: "X", focus: "late", query: "q" }));
+    expect(next).toEqual(withState({ dataset: "overloaded", view: "post", layout: "week" }));
   });
 });

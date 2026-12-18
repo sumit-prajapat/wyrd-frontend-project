@@ -573,13 +573,20 @@ kbd {
 .filters select { cursor: pointer; padding-right: 30px; }
 .filters select.is-set { border-color: var(--ink); font-weight: 600; }
 
+.list-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 22px;
+}
 .result-line {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 8px;
   min-height: 28px;
-  margin: 0 0 22px;
+  margin: 0;
   font-size: 13px;
   color: var(--muted);
 }
@@ -793,6 +800,86 @@ kbd {
   cursor: pointer;
 }
 .more:hover { color: var(--ink); border-color: var(--ink-soft); border-style: solid; }
+
+/* Week view ------------------------------------------------------------------- */
+.week { margin-top: 4px; }
+.wk-scroll {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(150px, 1fr));
+  gap: 10px;
+  overflow-x: auto;
+  padding-bottom: 8px;
+  scroll-snap-type: x proximity;
+}
+.wk-col {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 10px;
+  background: var(--surface-2);
+  border: 1px solid var(--rule-soft);
+  border-radius: var(--r);
+  scroll-snap-align: start;
+}
+.wk-col-late { background: color-mix(in srgb, var(--late-bg) 70%, var(--surface-2)); border-color: color-mix(in srgb, var(--late) 25%, transparent); }
+.wk-col-today { background: color-mix(in srgb, var(--today-bg) 80%, var(--surface-2)); border-color: color-mix(in srgb, var(--today) 35%, transparent); }
+.wk-col-weekend { opacity: 0.8; }
+.wk-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 6px;
+  margin: 2px 2px 10px;
+}
+.wk-day { display: flex; flex-direction: column; }
+.wk-day b { font: 800 15px/1.1 var(--display); letter-spacing: -0.01em; }
+.wk-col-late .wk-day b { color: var(--late); }
+.wk-col-today .wk-day b { color: var(--today); }
+.wk-day small { margin-top: 2px; font-size: 11.5px; color: var(--muted); }
+.wk-count {
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--surface);
+  font: 600 11.5px/1.3 var(--sans);
+  color: var(--ink-soft);
+}
+.wk-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 7px; }
+.wk-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  padding: 9px 10px 9px 12px;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  text-align: left;
+  cursor: pointer;
+  overflow: hidden;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+.wk-card::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: transparent; }
+.wk-card[data-bucket="late"]::before { background: var(--late); }
+.wk-card[data-bucket="today"]::before { background: var(--today); }
+.wk-card[data-bucket="stuck"]::before { background: var(--stuck); }
+.wk-card:hover { transform: translateY(-1px); box-shadow: var(--shadow); }
+.wk-title {
+  font: 600 12.5px/1.3 var(--sans);
+  color: var(--ink);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.wk-meta { font-size: 11.5px; color: var(--muted); }
+.wk-foot { display: flex; align-items: flex-end; justify-content: space-between; gap: 4px; margin-top: 2px; }
+.wk-tags { display: flex; flex-wrap: wrap; gap: 3px; }
+.wk-tags .tag { padding: 1px 6px; font-size: 10px; }
+.wk-card .owners-list .avatar { width: 20px; height: 20px; font-size: 8.5px; }
+.wk-late { font: 600 11px var(--sans); color: var(--late); }
+.wk-empty { margin: 4px 2px; font: italic 400 15px var(--serif); color: var(--muted); }
+.wk-later { margin: 14px 0 0; font-size: 13px; color: var(--muted); }
 
 /* Empty, loading and error states ------------------------------------------ */
 .empty {
@@ -1079,6 +1166,8 @@ kbd {
   .who { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 48px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 48px), transparent); }
 
   .search { flex-basis: 100%; }
+  .list-bar { align-items: flex-start; }
+  .wk-scroll { grid-template-columns: repeat(8, 78vw); margin-right: -16px; padding-right: 16px; scroll-snap-type: x mandatory; }
   .filters select { flex: 1 1 0; min-width: 0; font-size: 13px; padding: 0 8px; }
 
   .group-hint { display: none; }

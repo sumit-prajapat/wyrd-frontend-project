@@ -16,10 +16,11 @@ import Sidebar from "./components/Sidebar.jsx";
 import { Team, Hiring } from "./components/Team.jsx";
 import Icon from "./components/Icon.jsx";
 import StartHere from "./components/StartHere.jsx";
+import Week, { weekColumns } from "./components/Week.jsx";
 
 // The view lives in the URL: ?view=post&focus=late&client=Kestrel+Motors
 // opens exactly that, so any filtered view can be shared or bookmarked.
-const URL_KEYS = [["dataset", "state", "real"], ["view", "view", "all"], ["focus", "focus", null],
+const URL_KEYS = [["dataset", "state", "real"], ["view", "view", "all"], ["layout", "layout", "list"], ["focus", "focus", null],
   ["client", "client", "all"], ["owner", "owner", "all"], ["type", "type", "all"], ["query", "q", ""]];
 
 function stateFromUrl() {
@@ -32,6 +33,7 @@ function stateFromUrl() {
   if (!DATASETS.includes(next.dataset)) next.dataset = "real";
   if (!VIEW_IDS.includes(next.view)) next.view = "all";
   if (!FOCUSES.includes(next.focus)) next.focus = null;
+  if (next.layout !== "week") next.layout = "list";
   return next;
 }
 
@@ -92,10 +94,14 @@ export default function App() {
   const visible = useMemo(() => applyFocus(base, state), [base, state]);
   const groups = useMemo(() => groupJobs(visible), [visible]);
   const tiles = useMemo(() => summarise(base), [base]);
-  const order = useMemo(
-    () => groups.flatMap((g) => (isGroupOpen(g.id, state) ? g.items.map((i) => i.id) : [])),
-    [groups, state],
-  );
+  // The order jobs appear in on screen, for prev/next in the panel.
+  const order = useMemo(() => {
+    if (state.layout === "week" && ready) {
+      const { late, days } = weekColumns(visible, data.today);
+      return [...late, ...days.flatMap((d) => d.items)].map((i) => i.id);
+    }
+    return groups.flatMap((g) => (isGroupOpen(g.id, state) ? g.items.map((i) => i.id) : []));
+  }, [groups, state, visible, ready, data.today]);
   const openItem = openId ? all.find((i) => i.id === openId) ?? null : null;
 
   // Sidebar counts: open and late per view and per client, for this dataset.
@@ -145,6 +151,7 @@ export default function App() {
   else if (state.view === "hiring") body = <Hiring onTeam={() => setView("admin")} />;
   else if (viewEmpty) body = <NoData />;
   else if (!visible.length) body = <NoMatch state={state} onClearAll={() => setState(cleared)} />;
+  else if (state.layout === "week") body = <Week items={visible} today={data.today} onOpen={setOpenId} onShowLater={() => update({ layout: "list" })} />;
   else body = <JobList groups={groups} names={data.names} state={state} onChange={update} onOpen={setOpenId} />;
 
   let note = "";
@@ -214,7 +221,14 @@ export default function App() {
                         shown={visible.length} total={viewItems.length} visible={scrolledPast} />
             <Who items={base} people={data.people} owner={state.owner} onOwner={(owner) => update({ owner, expanded: [] })} />
             <Filters items={viewItems} people={data.people} state={state} onChange={update} searchRef={searchRef} />
-            <ResultLine shown={visible.length} total={viewItems.length} state={state} names={data.names} onClear={clear} />
+            <div className="list-bar">
+              <ResultLine shown={visible.length} total={viewItems.length} state={state} names={data.names} onClear={clear} />
+              <div className="switch" role="group" aria-label="Layout">
+                {[["list", "List"], ["week", "Week"]].map(([value, label]) => (
+                  <button key={value} type="button" aria-pressed={state.layout === value} onClick={() => update({ layout: value })}>{label}</button>
+                ))}
+              </div>
+            </div>
           </>
         )}
 
