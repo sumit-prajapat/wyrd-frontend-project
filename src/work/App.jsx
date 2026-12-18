@@ -11,17 +11,31 @@ import JobList, { groupJobs } from "./components/JobList.jsx";
 import Detail from "./components/Detail.jsx";
 import { NoData, NoMatch, Loading, LoadError } from "./components/Messages.jsx";
 
-/** ?state=empty|overloaded and ?focus=late|today|stuck open straight into
- *  that view, so the overview page and a reviewer can link to it. */
+// The view lives in the URL: ?state=overloaded&focus=late&client=Kestrel+Motors
+// opens exactly that, so any filtered view can be shared or bookmarked.
+const URL_KEYS = [["dataset", "state", "real"], ["focus", "focus", null], ["client", "client", "all"],
+  ["owner", "owner", "all"], ["type", "type", "all"], ["query", "q", ""]];
+
 function stateFromUrl() {
   const params = new URLSearchParams(location.search);
-  const dataset = params.get("state");
-  const focus = params.get("focus");
-  return {
-    ...INITIAL,
-    dataset: DATASETS.includes(dataset) ? dataset : "real",
-    focus: FOCUSES.includes(focus) ? focus : null,
-  };
+  const next = { ...INITIAL };
+  for (const [key, param] of URL_KEYS) {
+    const value = params.get(param);
+    if (value !== null) next[key] = value;
+  }
+  if (!DATASETS.includes(next.dataset)) next.dataset = "real";
+  if (!FOCUSES.includes(next.focus)) next.focus = null;
+  return next;
+}
+
+function writeUrl(state) {
+  const url = new URL(location.href);
+  for (const [key, param, empty] of URL_KEYS) {
+    const value = key === "query" ? state.query.trim() : state[key];
+    if (value === empty || value === null || value === "") url.searchParams.delete(param);
+    else url.searchParams.set(param, value);
+  }
+  if (url.href !== location.href) history.replaceState(null, "", url);
 }
 
 function useWorkData() {
@@ -103,11 +117,9 @@ export default function App() {
   const tiles = useMemo(() => summarise(base), [base]);
   const openItem = openId ? all.find((i) => i.id === openId) ?? null : null;
 
+  useEffect(() => writeUrl(state), [state]);
+
   function setDataset(dataset) {
-    const url = new URL(location.href);
-    if (dataset === "real") url.searchParams.delete("state");
-    else url.searchParams.set("state", dataset);
-    history.replaceState(null, "", url);
     setState({ ...INITIAL, dataset });
   }
 
