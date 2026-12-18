@@ -386,7 +386,7 @@ h1 {
   white-space: nowrap;
 }
 .job-meta .client-name { color: var(--ink-soft); }
-.job-id { font: 10.5px var(--mono); color: var(--faint); }
+.job-id { font: 10.5px var(--mono); color: var(--muted); }
 .sep { color: var(--faint); padding: 0 3px; }
 
 .tags { display: flex; gap: var(--s1); flex-wrap: wrap; justify-content: flex-end; }

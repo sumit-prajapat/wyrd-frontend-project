@@ -16,8 +16,10 @@
   /* Ink */
   --ink: #23211c;
   --ink-soft: #57534a;
-  --muted: #8f8a7d;
-  --faint: #b3ae9f;
+  /* muted passes WCAG AA (4.5:1) on every light surface; faint is for
+     separators and other decoration only, never for text you need to read. */
+  --muted: #6e695d;
+  --faint: #8a8577;
 
   /* Meaning. Colour is reserved for state, never decoration. */
   --accent: #b8742f;
@@ -61,7 +63,7 @@
   --ink: #ece7d6;
   --ink-soft: #bdb7a4;
   --muted: #8d8775;
-  --faint: #6c6757;
+  --faint: #7d7866;
 
   --accent: #d79a4e;
   --late: #e8796a;
@@ -88,7 +90,7 @@
     --ink: #ece7d6;
     --ink-soft: #bdb7a4;
     --muted: #8d8775;
-    --faint: #6c6757;
+    --faint: #7d7866;
     --accent: #d79a4e;
     --late: #e8796a;
     --late-bg: #341b17;
