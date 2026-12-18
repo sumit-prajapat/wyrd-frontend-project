@@ -20,10 +20,10 @@ export function Tags({ item }) {
   );
 }
 
-function Owners({ item, names }) {
+export function Owners({ item, names }) {
   const full = item.owners.map((o) => names.get(o)?.name ?? o).join(", ");
   return (
-    <div className="owners-list" title={full} aria-label={`Owners: ${full}`}>
+    <div className="owners-list" role="img" title={full} aria-label={`Owners: ${full}`}>
       {item.owners.map((o) => <Avatar key={o} initials={o} />)}
     </div>
   );

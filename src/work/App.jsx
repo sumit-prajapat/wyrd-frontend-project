@@ -177,7 +177,7 @@ export default function App() {
   else if (state.view === "hiring") body = <Hiring onTeam={() => setView("admin")} />;
   else if (viewEmpty) body = <NoData />;
   else if (!visible.length) body = <NoMatch state={state} onClearAll={() => setState(cleared)} />;
-  else if (state.layout === "week") body = <Week key="week" items={visible} today={data.today} onOpen={setOpenId} onShowLater={() => update({ layout: "list" })} />;
+  else if (state.layout === "week") body = <Week key="week" items={visible} today={data.today} names={data.names} onOpen={setOpenId} onShowLater={() => update({ layout: "list" })} />;
   else body = <JobList key="list" groups={groups} names={data.names} state={state} onChange={update} onOpen={setOpenId} />;
 
   let note = "";

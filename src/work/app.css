@@ -771,11 +771,9 @@ kbd {
 .tag-priority-low { border-color: transparent; padding-inline: 2px; font-weight: 500; letter-spacing: 0; color: var(--muted); }
 .tag-status-in_progress::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--focus); }
 .tag-status-client_review { color: var(--stuck); background: var(--stuck-bg); border-color: transparent; }
-.tag-status-blocked { color: #fff; background: var(--stuck); border-color: var(--stuck); }
-:root[data-theme="dark"] .tag-status-blocked { color: #15121f; }
+.tag-status-blocked { color: var(--on-stuck); background: var(--stuck); border-color: var(--stuck); }
 .tag-status-done { color: var(--ok); background: var(--ok-bg); border-color: transparent; }
-.tag-priority-urgent { color: #fff; background: var(--late); border-color: var(--late); text-transform: uppercase; font-size: 10px; letter-spacing: 0.1em; }
-:root[data-theme="dark"] .tag-priority-urgent { color: #1d0d0a; }
+.tag-priority-urgent { color: var(--on-late); background: var(--late); border-color: var(--late); text-transform: uppercase; font-size: 10px; letter-spacing: 0.1em; }
 .tag-priority-high { color: var(--ink); border-color: var(--ink-soft); }
 
 .owners-list { display: flex; }
@@ -792,9 +790,8 @@ kbd {
   font: 600 12.5px/1.2 var(--sans);
   font-style: normal;
 }
-.job[data-bucket="late"] .due { background: var(--late); color: #fff; }
+.job[data-bucket="late"] .due { background: var(--late); color: var(--on-late); }
 .job[data-bucket="today"] .due { background: var(--today-bg); color: var(--today); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--today) 35%, transparent); }
-:root[data-theme="dark"] .job[data-bucket="late"] .due { color: #1d0d0a; }
 
 .job.is-done .job-title { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--faint); font-weight: 500; }
 .job.is-done .due { color: var(--muted); }
@@ -835,7 +832,8 @@ kbd {
 }
 .wk-col-late { background: color-mix(in srgb, var(--late-bg) 70%, var(--surface-2)); border-color: color-mix(in srgb, var(--late) 25%, transparent); }
 .wk-col-today { background: color-mix(in srgb, var(--today-bg) 80%, var(--surface-2)); border-color: color-mix(in srgb, var(--today) 35%, transparent); }
-.wk-col-weekend { opacity: 0.8; }
+/* Weekends step back with a quieter fill, not opacity, so their text keeps AA contrast. */
+.wk-col-weekend { background: transparent; border-style: dashed; }
 .wk-head {
   display: flex;
   align-items: flex-start;
@@ -958,7 +956,7 @@ kbd {
   box-shadow: var(--shadow-sm);
 }
 .person-head { display: flex; align-items: center; gap: 12px; }
-.person h3 { margin: 0; font: 700 16px/1.2 var(--display); letter-spacing: -0.01em; }
+.person h2 { margin: 0; font: 700 16px/1.2 var(--display); letter-spacing: -0.01em; }
 .person-role { margin: 2px 0 0; font: italic 400 15px var(--serif); color: var(--muted); }
 .person-load { height: 6px; margin: 16px 0 14px; border-radius: 3px; background: var(--rule-soft); overflow: hidden; }
 .person-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 0; }

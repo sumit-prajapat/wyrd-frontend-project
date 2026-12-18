@@ -46,7 +46,7 @@ export function Team({ items, people, onOpenPerson }) {
             <header className="person-head">
               <Avatar initials={p.initials} size="lg" />
               <div>
-                <h3>{p.name}</h3>
+                <h2>{p.name}</h2>
                 <p className="person-role">{p.role}</p>
               </div>
             </header>

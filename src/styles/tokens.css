@@ -32,6 +32,9 @@
   --stuck-bg: #efe9fa;
   --ok: #4f7040;
   --ok-bg: #e8efe0;
+  /* Text that sits on a solid late or blocked fill. */
+  --on-late: #ffffff;
+  --on-stuck: #ffffff;
 
   /* The sidebar is dark in both themes. */
   --side-bg: #141411;
@@ -65,7 +68,7 @@
   /* Avatar tints (hue comes from the person) */
   --av-s: 55%;
   --av-l: 88%;
-  --av-ink-l: 28%;
+  --av-ink-l: 25%;
 }
 
 /* Dark: used when chosen, or when the system is dark and nothing was chosen. */
@@ -89,6 +92,8 @@
   --stuck-bg: #211b33;
   --ok: #8fbf74;
   --ok-bg: #172010;
+  --on-late: #1d0d0a;
+  --on-stuck: #15121f;
   --side-bg: #0a0a09;
   --side-hover: #191815;
   --side-line: #24231f;
@@ -121,6 +126,8 @@
     --stuck-bg: #211b33;
     --ok: #8fbf74;
     --ok-bg: #172010;
+    --on-late: #1d0d0a;
+    --on-stuck: #15121f;
     --side-bg: #0a0a09;
     --side-hover: #191815;
     --side-line: #24231f;
