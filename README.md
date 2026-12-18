@@ -81,7 +81,7 @@ The page also handles a filter that matches nothing (a different message from "n
 
 ### Fields added
 
-None in the JSON. Everything new (days late, due label, urgency group, "waiting on someone") is calculated in `js/data.js` from `due`, `status` and `today`. Dates are read as UTC, so a job never changes group because of the viewer's timezone.
+None in the JSON. Everything new (days late, due label, urgency group, "waiting on someone") is calculated in `src/lib/data.js` from `due`, `status` and `today`. Dates are read as UTC, so a job never changes group because of the viewer's timezone.
 
 ## What the React version adds
 
@@ -104,6 +104,17 @@ Ported first with the same design and behaviour, then improved one commit at a t
 - **Any group can be folded**, not just Done. Once the late jobs are handled, fold them and "Due today" moves up.
 - **Contrast.** The muted grey measured 3.0:1 on the page and 2.8:1 on late rows. It now passes WCAG AA (4.5:1) on every light surface. The faintest grey is kept for separators only.
 
+Then a second round, aimed at the 10 am question itself:
+
+- **"Start here."** A card above the numbers names one job to pick up first and says why, e.g. *"4 days late, and blocked: unblocking it frees someone else"*, then "then 9 more late". The rule is short and tested (`src/work/startHere.js`): the most overdue late job first, blocked ones winning a tie; if nothing is late, what's due today, urgent first; if nothing is due today, the most urgent at-risk job. On a clear day it says so.
+- **"At risk" before it's late.** A job due in the next two days that nobody has started (still *To do*, or *Blocked*) gets an **At risk** tag, and a line under the numbers counts them and filters to them (4 jobs in the real data). The late number tells you about yesterday's misses; this one is about tomorrow's.
+- **A week view.** A List / Week switch shows the same filtered jobs as columns: everything late in one column, then today and the next six days, with weekends quieter. It answers "what does the week look like" at a glance, and on a phone the columns swipe. Done jobs and anything past the week stay in the list, with a link there.
+- **Act on a job, not just read it.** The detail panel can **mark a job done**, **snooze it to tomorrow** or **add a note**. Each action shows a toast with **Undo**. There's no backend, so changes are kept in this browser's `localStorage`, applied on top of the JSON before any number is worked out, so the counts, groups and Start here all update. Changed jobs carry a "Changed here" tag, the panel says "saved on this device only", and **Reset my changes** in the sidebar puts the real data back.
+- **Motion that explains, not decorates.** The headline numbers count to their new value when a filter changes; rows settle in with a short stagger; switching List / Week fades between them. All of it is off under `prefers-reduced-motion`.
+- **Export CSV.** Downloads exactly the jobs the filters show, in list order, with the worked-out fields a spreadsheet can't derive (days from today, group, at risk), owners' full names and any note. The file is named after the view, e.g. `all-work-post-late-2026-11-20.csv`, and carries a byte-order mark so Excel reads names as UTF-8.
+- **Unit tests.** 41 Vitest tests cover the rules a wrong answer would hide behind: urgency buckets and their order, the late sort, at-risk, the stage split (every job in exactly one), filters, URL round-trips, Start here, local edits and CSV quoting. `npm test`; GitHub Actions runs them and the build on every push. Breaking the late sort on purpose makes a test fail, so they do catch things.
+- **Accessibility audit.** `npm run a11y` runs [axe-core](https://github.com/dequelabs/axe-core) (WCAG 2.2 A/AA plus best practice) in headless Chrome over 18 screens in each theme: the overview, every sidebar view, the late and at-risk filters, the week view, no matches, empty, 5×, the detail and help dialogs, and the phone list, menu and overview. The first run found three problems: white text on the coral *late* and lilac *blocked* fills when dark mode came from the system setting rather than the toggle; weekend columns faded with opacity, which pulled their text under 4.5:1; and owner avatars labelled with `aria-label` on a plain `div`. All three are fixed. **Now: 36 runs, 0 violations.** axe can't judge keyboard flow, so that was checked separately: `j` moves focus row to row with a ring around the whole row, `Enter` opens the panel with focus inside it, and `Esc` returns focus to the same row.
+
 
 ### How I used AI
 
@@ -121,6 +132,8 @@ npm install
 npm run dev        # http://localhost:5173 (overview) and /work.html (workspace)
 npm run build      # production build into dist/
 npm run preview    # serve the production build
+npm test           # 41 unit tests (Vitest)
+npm run a11y       # axe-core audit; needs `npm run dev` running in another terminal
 ```
 
 ## Deploy
@@ -135,8 +148,13 @@ On Vercel: framework preset **Vite**, the defaults are right.
 | `index.html`, `src/landing/` | Overview page. Its numbers come from the real data, with the same rules as the workspace |
 | `work.html`, `src/work/App.jsx` | The workspace: loads the data, holds the view state, keeps it in the URL |
 | `src/work/filters.js` | The sidebar views (which job types make each stage), the view state and the filter rules, as pure functions |
-| `src/work/components/` | One component per part of the screen: `Sidebar`, `Answers`, `SummaryBar`, `Who`, `Filters`, `JobList`, `Detail`, `Team` (Admin and Hiring), `Shortcuts`, `Messages`, plus `Avatar` and `Icon` |
-| `src/lib/data.js` | Loads the JSON, works out urgency, sorts, builds the 5× data (unchanged from the plain version) |
+| `src/work/components/` | One component per part of the screen: `Sidebar`, `StartHere`, `Answers` (numbers and the at-risk line), `SummaryBar`, `Who`, `Filters`, `JobList`, `Week`, `Detail`, `Toast`, `Team` (Admin and Hiring), `Shortcuts`, `Messages`, plus `Avatar` and `Icon` |
+| `src/work/startHere.js` | Picks the one job to start with, and says why |
+| `src/work/edits.js` | Done / snooze / note, kept in `localStorage` and applied on top of the JSON |
+| `src/work/csv.js` | Builds and downloads the CSV of the current view |
+| `*.test.js` | Unit tests next to the code they test |
+| `scripts/a11y.mjs` | The axe-core accessibility audit |
+| `src/lib/data.js` | Loads the JSON, works out urgency and at-risk, sorts, builds the 5× data |
 | `src/lib/theme.jsx` | Light / Auto / Dark, remembered across both pages |
 | `src/styles/tokens.css`, `src/work/app.css` | Colours (light and dark), type, spacing scale; layout and components |
 
