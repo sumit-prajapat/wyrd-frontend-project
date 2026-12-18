@@ -29,9 +29,10 @@ function Owners({ item, names }) {
   );
 }
 
-function JobRow({ item, names, onOpen }) {
+function JobRow({ item, names, onOpen, index }) {
   return (
-    <li className={`job${item.isDone ? " is-done" : ""}`} data-bucket={item.bucket}>
+    <li className={`job${item.isDone ? " is-done" : ""}`} data-bucket={item.bucket}
+        style={{ "--i": Math.min(index, 10) }}>
       <div>
         <p className="job-title">
           <button type="button" className="job-open" onClick={() => onOpen(item.id)}>{item.title}</button>
@@ -65,7 +66,7 @@ export function groupJobs(items) {
 
 export default function JobList({ groups, names, state, onChange, onOpen }) {
   return (
-    <div>
+    <div className="layout-in">
       {groups.map((group) => {
         const isDone = group.id === "done";
         const open = isGroupOpen(group.id, state);
@@ -92,7 +93,7 @@ export default function JobList({ groups, names, state, onChange, onOpen }) {
             </header>
             {shown.length > 0 && (
               <ul className="jobs">
-                {shown.map((item) => <JobRow key={item.id} item={item} names={names} onOpen={onOpen} />)}
+                {shown.map((item, index) => <JobRow key={item.id} item={item} names={names} onOpen={onOpen} index={index} />)}
               </ul>
             )}
             {open && hidden > 0 && (

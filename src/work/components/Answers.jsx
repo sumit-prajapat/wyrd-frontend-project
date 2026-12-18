@@ -1,3 +1,11 @@
+import useCountUp from "../useCountUp.js";
+
+/** The big number, counting to its new value when it changes. */
+function Figure({ value }) {
+  const shown = useCountUp(value);
+  return <span className="answer-figure" aria-hidden="true">{shown}</span>;
+}
+
 const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 const isHot = (i) => i.priority === "urgent" || i.priority === "high";
 
@@ -74,7 +82,8 @@ export default function Answers({ tiles, focus, onFocus, disabled, sectionRef })
           >
             {active && <span className="answer-clear" aria-hidden="true">✕ clear</span>}
             <span className="answer-label">{tile.label}</span>
-            <span className="answer-figure">{tile.count}</span>
+            <Figure value={tile.count} />
+            <span className="sr-only">{tile.count}</span>
             <span className="answer-detail">{tile.detail}</span>
             {/* Solid part: the first half of the detail line (urgent, or blocked). */}
             <span className="answer-bar" aria-hidden="true">

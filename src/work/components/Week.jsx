@@ -62,7 +62,7 @@ function Column({ className = "", head, items, onOpen, empty }) {
 export default function Week({ items, today, onOpen, onShowLater }) {
   const { late, days, later } = weekColumns(items, today);
   return (
-    <div className="week">
+    <div className="week layout-in">
       <div className="wk-scroll">
         <Column className="wk-col-late" items={late} onOpen={onOpen} empty="Nothing late"
                 head={<span className="wk-day"><b>Late</b><small>past due</small></span>} />

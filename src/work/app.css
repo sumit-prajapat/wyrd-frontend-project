@@ -1128,6 +1128,15 @@ label.drawer-sub { display: block; }
 .help-list dt { order: 2; }
 .help-list dd { margin: 0; color: var(--ink-soft); }
 
+/* Motion ------------------------------------------------------------------------ */
+/* New rows ease in with a short stagger (capped, so 250 rows don't crawl);
+   rows that stay on screen keep their React key and don't re-animate. */
+.job { animation: row-in 0.28s ease-out both; animation-delay: calc(var(--i, 0) * 22ms); }
+@keyframes row-in { from { opacity: 0; transform: translateY(6px); } }
+.layout-in { animation: layout-in 0.3s ease-out; }
+@keyframes layout-in { from { opacity: 0; transform: translateY(10px); } }
+.wk-card { animation: row-in 0.25s ease-out both; }
+
 /* Laptop -> tablet ------------------------------------------------------------ */
 @media (max-width: 1100px) {
   .main { padding: 28px 28px 56px; }
