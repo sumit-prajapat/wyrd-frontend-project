@@ -17,9 +17,9 @@ This version ports it to React and adds the workspace improvements listed under 
 | --- | --- |
 | ![Laptop, dark theme](docs/after-laptop-dark.png) | ![Detail panel](docs/after-detail.png) |
 
-| Admin: team & workload |
-| --- |
-| ![Admin page](docs/after-admin.png) |
+| Week view | Admin: team & workload |
+| --- | --- |
+| ![Week view](docs/after-week.png) | ![Admin page](docs/after-admin.png) |
 
 Starting point for comparison: [docs/starting-screen.png](docs/starting-screen.png)
 
