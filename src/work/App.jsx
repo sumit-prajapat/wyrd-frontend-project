@@ -19,6 +19,7 @@ import StartHere from "./components/StartHere.jsx";
 import Week, { weekColumns } from "./components/Week.jsx";
 import Toast from "./components/Toast.jsx";
 import { useEdits, applyEdits } from "./edits.js";
+import { toCsv, download } from "./csv.js";
 
 // The view lives in the URL: ?view=post&focus=late&client=Kestrel+Motors
 // opens exactly that, so any filtered view can be shared or bookmarked.
@@ -154,6 +155,14 @@ export default function App() {
     }
   }
 
+  function exportCsv() {
+    const rows = groups.flatMap((g) => g.items);
+    const name = ["all-work", state.view !== "all" && state.view, state.focus, data.today, state.dataset !== "real" && state.dataset]
+      .filter(Boolean).join("-");
+    download(`${name}.csv`, toCsv(rows, data.names));
+    setToast({ id: Date.now(), text: `Exported ${rows.length} jobs to ${name}.csv` });
+  }
+
   function clear(key) {
     if (key === "all") setState(cleared);
     else update({ [key]: key === "focus" ? null : key === "query" ? "" : "all" });
@@ -242,10 +251,16 @@ export default function App() {
             <Filters items={viewItems} people={data.people} state={state} onChange={update} searchRef={searchRef} />
             <div className="list-bar">
               <ResultLine shown={visible.length} total={viewItems.length} state={state} names={data.names} onClear={clear} />
-              <div className="switch" role="group" aria-label="Layout">
-                {[["list", "List"], ["week", "Week"]].map(([value, label]) => (
-                  <button key={value} type="button" aria-pressed={state.layout === value} onClick={() => update({ layout: value })}>{label}</button>
-                ))}
+              <div className="list-tools">
+                <button type="button" className="export" onClick={exportCsv} disabled={!visible.length}
+                        title="Download the jobs in this view as a spreadsheet">
+                  Export CSV
+                </button>
+                <div className="switch" role="group" aria-label="Layout">
+                  {[["list", "List"], ["week", "Week"]].map(([value, label]) => (
+                    <button key={value} type="button" aria-pressed={state.layout === value} onClick={() => update({ layout: value })}>{label}</button>
+                  ))}
+                </div>
               </div>
             </div>
           </>
