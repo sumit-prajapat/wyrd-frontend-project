@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { loadData, decorate, multiply, formatLongDate } from "../lib/data.js";
 import { useTheme, ThemeSwitch } from "../lib/theme.jsx";
 import {
-  INITIAL, DATASETS, FOCUSES, cleared, applyBaseFilters, applyFocus,
+  INITIAL, DATASETS, FOCUSES, VIEWS, VIEW_IDS, inView, cleared, applyBaseFilters, applyFocus,
 } from "./filters.js";
 import Answers, { summarise } from "./components/Answers.jsx";
 import Who from "./components/Who.jsx";
@@ -12,11 +12,14 @@ import Detail from "./components/Detail.jsx";
 import { NoData, NoMatch, Loading, LoadError } from "./components/Messages.jsx";
 import { useShortcuts, ShortcutsHelp } from "./components/Shortcuts.jsx";
 import SummaryBar, { useScrolledPast } from "./components/SummaryBar.jsx";
+import Sidebar from "./components/Sidebar.jsx";
+import { Team, Hiring } from "./components/Team.jsx";
+import Icon from "./components/Icon.jsx";
 
-// The view lives in the URL: ?state=overloaded&focus=late&client=Kestrel+Motors
+// The view lives in the URL: ?view=post&focus=late&client=Kestrel+Motors
 // opens exactly that, so any filtered view can be shared or bookmarked.
-const URL_KEYS = [["dataset", "state", "real"], ["focus", "focus", null], ["client", "client", "all"],
-  ["owner", "owner", "all"], ["type", "type", "all"], ["query", "q", ""]];
+const URL_KEYS = [["dataset", "state", "real"], ["view", "view", "all"], ["focus", "focus", null],
+  ["client", "client", "all"], ["owner", "owner", "all"], ["type", "type", "all"], ["query", "q", ""]];
 
 function stateFromUrl() {
   const params = new URLSearchParams(location.search);
@@ -26,6 +29,7 @@ function stateFromUrl() {
     if (value !== null) next[key] = value;
   }
   if (!DATASETS.includes(next.dataset)) next.dataset = "real";
+  if (!VIEW_IDS.includes(next.view)) next.view = "all";
   if (!FOCUSES.includes(next.focus)) next.focus = null;
   return next;
 }
@@ -58,50 +62,10 @@ function useWorkData() {
   return data;
 }
 
-function Sidebar({ clients, active, onClient, enabled }) {
-  return (
-    <aside className="sidebar">
-      <a className="brand" href="./" title="Back to the overview">Workspace</a>
-      <nav>
-        <p className="nav-label">Production</p>
-        <a className="nav-link is-active" href="#" aria-current="page">All work</a>
-        <a className="nav-link" href="#">Shoots</a>
-        <a className="nav-link" href="#">Post</a>
-        <a className="nav-link" href="#">Deliveries</a>
-        <p className="nav-label">Clients</p>
-        {clients.map((c) => (
-          <a
-            key={c.name}
-            href="#"
-            className={`nav-link${active === c.name ? " is-active-client" : ""}`}
-            aria-current={active === c.name ? "true" : undefined}
-            onClick={(e) => { e.preventDefault(); if (enabled) onClient(active === c.name ? "all" : c.name); }}
-          >
-            {c.name}
-          </a>
-        ))}
-        <p className="nav-label">Internal</p>
-        <a className="nav-link" href="#">Admin</a>
-        <a className="nav-link" href="#">Hiring</a>
-      </nav>
-    </aside>
-  );
-}
-
-const DATASET_BUTTONS = [["real", "Real · 50"], ["empty", "Empty"], ["overloaded", "5× · 250"]];
-
-function DemoSwitch({ dataset, onDataset }) {
-  return (
-    <aside className="demo" aria-labelledby="demo-label">
-      <p className="demo-label" id="demo-label">Demo data · for reviewers</p>
-      <div className="switch" role="group" aria-labelledby="demo-label">
-        {DATASET_BUTTONS.map(([value, label]) => (
-          <button key={value} type="button" aria-pressed={dataset === value} onClick={() => onDataset(value)}>{label}</button>
-        ))}
-      </div>
-    </aside>
-  );
-}
+const countOf = (items) => {
+  const open = items.filter((i) => i.isOpen);
+  return { open: open.length, late: open.filter((i) => i.isLate).length };
+};
 
 export default function App() {
   const data = useWorkData();
@@ -109,105 +73,154 @@ export default function App() {
   const [state, setState] = useState(stateFromUrl);
   const [openId, setOpenId] = useState(null);
   const [helpOpen, setHelpOpen] = useState(false);
+  const [navOpen, setNavOpen] = useState(false);
   const searchRef = useRef(null);
   const answersRef = useRef(null);
   const update = (patch) => setState((s) => ({ ...s, ...patch }));
   const toggleFocus = (id) => setState((s) => ({ ...s, focus: s.focus === id ? null : id, expanded: [] }));
 
   const ready = data.status === "ready";
-  const scrolledPast = useScrolledPast(answersRef, ready);
   const all = ready ? data.sets[state.dataset] : [];
-  const base = useMemo(() => applyBaseFilters(all, state), [all, state]);
+  const viewDef = VIEWS[state.view];
+  const isPage = Boolean(viewDef.page);                 // Admin / Hiring: not the triage list
+  const viewItems = useMemo(() => inView(all, state.view), [all, state.view]);
+  const viewEmpty = ready && viewItems.length === 0;
+  // Re-observe whenever the numbers section is (re)mounted.
+  const scrolledPast = useScrolledPast(answersRef, `${ready}-${state.view}-${state.dataset}`);
+  const base = useMemo(() => applyBaseFilters(viewItems, state), [viewItems, state]);
   const visible = useMemo(() => applyFocus(base, state), [base, state]);
   const groups = useMemo(() => groupJobs(visible), [visible]);
   const tiles = useMemo(() => summarise(base), [base]);
-  // The order the list shows jobs in (folded groups left out), for prev/next in the panel.
   const order = useMemo(
     () => groups.flatMap((g) => (isGroupOpen(g.id, state) ? g.items.map((i) => i.id) : [])),
     [groups, state],
   );
   const openItem = openId ? all.find((i) => i.id === openId) ?? null : null;
 
+  // Sidebar counts: open and late per view and per client, for this dataset.
+  const viewCounts = useMemo(() => {
+    const c = {};
+    for (const id of ["all", "shoots", "post", "deliveries"]) c[id] = countOf(inView(all, id));
+    return c;
+  }, [all]);
+  const clientCounts = useMemo(() => {
+    const byClient = {};
+    for (const item of all) (byClient[item.client] ??= []).push(item);
+    return Object.fromEntries(Object.entries(byClient).map(([k, v]) => [k, countOf(v)]));
+  }, [all]);
+
   useEffect(() => writeUrl(state), [state]);
-
-  function setDataset(dataset) {
-    setState({ ...INITIAL, dataset });
-  }
-
-  function clear(key) {
-    if (key === "all") setState(cleared);
-    else update({ [key]: key === "focus" ? null : key === "query" ? "" : "all" });
-  }
+  useEffect(() => { document.title = `${viewDef.title ?? viewDef.label} · Workspace`; }, [viewDef]);
 
   useShortcuts({
-    enabled: ready && all.length > 0,
+    enabled: ready && !viewEmpty && !isPage,
     onFocus: toggleFocus,
     onClearAll: () => setState(cleared),
     onHelp: () => setHelpOpen(true),
     searchRef,
   });
 
-  const clientCount = new Set(all.map((i) => i.client)).size;
-  const isEmpty = ready && all.length === 0;
+  function go(patch) {
+    setState((s) => ({ ...s, ...patch, expanded: [] }));
+    setNavOpen(false);
+    window.scrollTo({ top: 0 });
+  }
+  const setView = (view) => go({ view, focus: null, type: "all" });
+  // A client filter only means something on a job list, so from Admin/Hiring it goes to All work.
+  const setClient = (client) => go(isPage ? { client, view: "all" } : { client });
+  const setDataset = (dataset) => { setState({ ...INITIAL, dataset, view: state.view }); setNavOpen(false); };
 
-  let list;
-  if (data.status === "loading") list = <Loading />;
-  else if (data.status === "error") list = <LoadError error={data.error} />;
-  else if (isEmpty) list = <NoData />;
-  else if (!visible.length) list = <NoMatch state={state} onClearAll={() => setState(cleared)} />;
-  else list = <JobList groups={groups} names={data.names} state={state} onChange={update} onOpen={setOpenId} />;
+  function clear(key) {
+    if (key === "all") setState(cleared);
+    else update({ [key]: key === "focus" ? null : key === "query" ? "" : "all" });
+  }
+
+  const clientCount = new Set(viewItems.map((i) => i.client)).size;
+
+  let body;
+  if (data.status === "loading") body = <Loading />;
+  else if (data.status === "error") body = <LoadError error={data.error} />;
+  else if (state.view === "admin") body = <Team items={all} people={data.people} onOpenPerson={(owner) => go({ view: "all", owner, focus: null, client: "all" })} />;
+  else if (state.view === "hiring") body = <Hiring onTeam={() => setView("admin")} />;
+  else if (viewEmpty) body = <NoData />;
+  else if (!visible.length) body = <NoMatch state={state} onClearAll={() => setState(cleared)} />;
+  else body = <JobList groups={groups} names={data.names} state={state} onChange={update} onOpen={setOpenId} />;
+
+  let note = "";
+  if (isPage) note = viewDef.page === "team" ? "who is carrying what" : "internal";
+  else if (viewItems.length) note = `${viewItems.length} jobs across ${clientCount} ${clientCount === 1 ? "client" : "clients"}`;
+  else note = "No jobs yet";
 
   return (
     <>
-      <Sidebar clients={ready ? data.clients : []} active={state.client} enabled={all.length > 0}
-               onClient={(client) => update({ client, expanded: [] })} />
+      <Sidebar
+        view={state.view}
+        client={state.client}
+        viewCounts={viewCounts}
+        clientCounts={clientCounts}
+        clients={ready ? data.clients : []}
+        onView={setView}
+        onClient={setClient}
+        dataset={state.dataset}
+        onDataset={setDataset}
+        open={navOpen}
+        onClose={() => setNavOpen(false)}
+      />
 
-      <main className={`main${scrolledPast && !isEmpty ? " bar-on" : ""}`}>
+      <main className={`main${scrolledPast && !viewEmpty && !isPage ? " bar-on" : ""}`}>
+        <div className="mobile-bar">
+          <button type="button" className="menu-button" aria-label="Open menu" onClick={() => setNavOpen(true)}>
+            <Icon name="menu" />
+          </button>
+          <a className="brand" href="./">All work<span>redesign</span></a>
+        </div>
+
         <div className="topbar">
           <header className="page-head">
-            <p className="eyebrow">Production</p>
-            <h1>All work</h1>
+            <p className="eyebrow">{viewDef.section}</p>
+            <h1>
+              {viewDef.title ?? viewDef.label}
+              {state.client !== "all" && !isPage && <em className="h1-client">{state.client}</em>}
+            </h1>
+            {viewDef.blurb && <p className="blurb">{viewDef.blurb}</p>}
             {ready && (
               <p className="subtitle">
                 <time className="today" dateTime={data.today}>{formatLongDate(data.today)}</time>
                 <span className="sep">·</span>
-                {all.length ? `${all.length} jobs across ${clientCount} clients` : "No jobs yet"}
+                <span>{note}</span>
               </p>
             )}
           </header>
           <div className="controls">
-            <button type="button" className="kbd-hint" onClick={() => setHelpOpen(true)}>
-              Shortcuts <kbd>?</kbd>
-            </button>
+            {!isPage && (
+              <button type="button" className="kbd-hint" onClick={() => setHelpOpen(true)}>
+                Shortcuts <kbd>?</kbd>
+              </button>
+            )}
             <ThemeSwitch choice={theme} onChange={setTheme} />
           </div>
         </div>
 
-        {ready && (
+        {ready && !isPage && (
+          <Answers tiles={tiles} focus={viewEmpty ? null : state.focus} disabled={viewEmpty}
+                   onFocus={toggleFocus} sectionRef={answersRef} />
+        )}
+        {ready && !isPage && !viewEmpty && (
           <>
-            <Answers tiles={tiles} focus={state.focus} disabled={isEmpty}
-                     onFocus={toggleFocus} sectionRef={answersRef} />
-            {!isEmpty && (
-              <SummaryBar tiles={tiles} focus={state.focus} onFocus={toggleFocus}
-                          shown={visible.length} total={all.length} visible={scrolledPast} />
-            )}
+            <SummaryBar tiles={tiles} focus={state.focus} onFocus={toggleFocus}
+                        shown={visible.length} total={viewItems.length} visible={scrolledPast} />
             <Who items={base} people={data.people} owner={state.owner} onOwner={(owner) => update({ owner, expanded: [] })} />
-            {!isEmpty && (
-              <>
-                <Filters items={all} people={data.people} state={state} onChange={update} searchRef={searchRef} />
-                <ResultLine shown={visible.length} total={all.length} state={state} names={data.names} onClear={clear} />
-              </>
-            )}
+            <Filters items={viewItems} people={data.people} state={state} onChange={update} searchRef={searchRef} />
+            <ResultLine shown={visible.length} total={viewItems.length} state={state} names={data.names} onClear={clear} />
           </>
         )}
 
-        {list}
+        {body}
       </main>
 
       <Detail item={openItem} names={ready ? data.names : new Map()} order={order}
               onOpen={setOpenId} onClose={() => setOpenId(null)} />
       <ShortcutsHelp open={helpOpen} onClose={() => setHelpOpen(false)} />
-      <DemoSwitch dataset={state.dataset} onDataset={setDataset} />
     </>
   );
 }
