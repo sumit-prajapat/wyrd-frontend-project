@@ -11,6 +11,7 @@ import JobList, { groupJobs } from "./components/JobList.jsx";
 import Detail from "./components/Detail.jsx";
 import { NoData, NoMatch, Loading, LoadError } from "./components/Messages.jsx";
 import { useShortcuts, ShortcutsHelp } from "./components/Shortcuts.jsx";
+import SummaryBar, { useScrolledPast } from "./components/SummaryBar.jsx";
 
 // The view lives in the URL: ?state=overloaded&focus=late&client=Kestrel+Motors
 // opens exactly that, so any filtered view can be shared or bookmarked.
@@ -109,10 +110,12 @@ export default function App() {
   const [openId, setOpenId] = useState(null);
   const [helpOpen, setHelpOpen] = useState(false);
   const searchRef = useRef(null);
+  const answersRef = useRef(null);
   const update = (patch) => setState((s) => ({ ...s, ...patch }));
   const toggleFocus = (id) => setState((s) => ({ ...s, focus: s.focus === id ? null : id, expanded: [] }));
 
   const ready = data.status === "ready";
+  const scrolledPast = useScrolledPast(answersRef, ready);
   const all = ready ? data.sets[state.dataset] : [];
   const base = useMemo(() => applyBaseFilters(all, state), [all, state]);
   const visible = useMemo(() => applyFocus(base, state), [base, state]);
@@ -154,7 +157,7 @@ export default function App() {
       <Sidebar clients={ready ? data.clients : []} active={state.client} enabled={all.length > 0}
                onClient={(client) => update({ client, expanded: [] })} />
 
-      <main className="main">
+      <main className={`main${scrolledPast && !isEmpty ? " bar-on" : ""}`}>
         <div className="topbar">
           <header className="page-head">
             <p className="eyebrow">Production</p>
@@ -178,7 +181,11 @@ export default function App() {
         {ready && (
           <>
             <Answers tiles={tiles} focus={state.focus} disabled={isEmpty}
-                     onFocus={toggleFocus} />
+                     onFocus={toggleFocus} sectionRef={answersRef} />
+            {!isEmpty && (
+              <SummaryBar tiles={tiles} focus={state.focus} onFocus={toggleFocus}
+                          shown={visible.length} total={all.length} visible={scrolledPast} />
+            )}
             <Who items={base} people={data.people} owner={state.owner} onOwner={(owner) => update({ owner, expanded: [] })} />
             {!isEmpty && (
               <>

@@ -35,9 +35,9 @@ export function summarise(items) {
  * The three headline numbers. Each one is a filter, so the number and the
  * list behind it always match.
  */
-export default function Answers({ tiles, focus, onFocus, disabled }) {
+export default function Answers({ tiles, focus, onFocus, disabled, sectionRef }) {
   return (
-    <section className={`answers${disabled ? " is-empty" : ""}`} aria-label="The three things to check first">
+    <section ref={sectionRef} className={`answers${disabled ? " is-empty" : ""}`} aria-label="The three things to check first">
       {tiles.map((tile) => {
         const active = focus === tile.id;
         return (

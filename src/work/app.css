@@ -489,6 +489,60 @@ h1 {
 .drawer-owner-name { display: block; font-weight: 500; }
 .drawer-owner-role { display: block; font-size: 12px; color: var(--muted); }
 
+/* Sticky summary -------------------------------------------------------- */
+/* Takes no space in the flow (negative margin) and slides in once the big
+   numbers have scrolled away. Group headings then pin just below it. */
+.summary-bar {
+  --bar-h: 44px;
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  height: var(--bar-h);
+  margin-bottom: calc(-1 * var(--bar-h));
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  padding: 0 var(--s1);
+  background: color-mix(in srgb, var(--page) 92%, transparent);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--rule);
+  transform: translateY(-8px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.16s ease, transform 0.16s ease;
+}
+.summary-bar.is-shown { opacity: 1; transform: none; pointer-events: auto; }
+.summary-pill {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  padding: 5px 11px;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  background: var(--surface);
+  font: 500 12px var(--sans);
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+.summary-pill b { font: 500 15px/1 var(--serif); }
+.summary-pill[data-tone="late"] b { color: var(--late); }
+.summary-pill[data-tone="today"] b { color: var(--today); }
+.summary-pill[data-tone="stuck"] b { color: var(--stuck); }
+.summary-pill:hover { border-color: var(--ink-soft); color: var(--ink); }
+.summary-pill[aria-pressed="true"] { border-color: var(--ink); color: var(--ink); background: var(--surface-sunk); }
+.summary-count { margin-left: auto; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.summary-top {
+  background: none;
+  border: 0;
+  padding: 5px 4px 5px 8px;
+  font: 500 12px var(--sans);
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+.summary-top:hover { color: var(--ink); }
+.main.bar-on .group-head { top: 44px; }
+.main.bar-on .job { scroll-margin-top: 108px; }
+
 /* Keyboard shortcuts --------------------------------------------------- */
 kbd {
   display: inline-block;
@@ -698,6 +752,10 @@ kbd {
   .filters select { flex: 1 1 0; min-width: 0; font-size: 12px; padding: 0 var(--s2); }
 
   .group-hint { display: none; }
+  .summary-bar { gap: 6px; margin-inline: calc(-1 * var(--s4)); padding: 0 var(--s4); }
+  .summary-pill { padding: 5px 8px; }
+  .summary-count { display: none; }
+  .summary-top { margin-left: auto; }
   .job { padding: var(--s3) var(--s2) var(--s3) var(--s3); gap: var(--s2) var(--s3); }
   .job-title { font-size: 14px; }
   .job-meta { white-space: normal; }
