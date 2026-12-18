@@ -1,3 +1,5 @@
+import Avatar from "./Avatar.jsx";
+
 /**
  * Who is carrying the open work, and how much of it is already late.
  * Answers the second half of "what's stuck, and who is holding it up".
@@ -27,7 +29,7 @@ export default function Who({ items, people, owner, onOwner }) {
           title={`${p.name} · ${p.role} · ${p.open} open, ${p.late} late`}
           onClick={() => onOwner(owner === p.initials ? "all" : p.initials)}
         >
-          <span className="avatar" aria-hidden="true">{p.initials}</span>
+          <Avatar initials={p.initials} />
           <span>{p.name.split(" ")[0]}</span>
           {/* Bar length: open work against the busiest person. Red part: how much of it is late. */}
           <span className="load" aria-hidden="true">

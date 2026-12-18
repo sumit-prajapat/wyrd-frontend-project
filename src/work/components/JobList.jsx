@@ -1,4 +1,5 @@
 import { BUCKETS, sortFor } from "../../lib/data.js";
+import Avatar from "./Avatar.jsx";
 
 // When a group is longer than this, show the top of it and a "show all"
 // button. At normal volume nothing is hidden; at 5x the list stays scannable.
@@ -21,7 +22,7 @@ function Owners({ item, names }) {
   const full = item.owners.map((o) => names.get(o)?.name ?? o).join(", ");
   return (
     <div className="owners-list" title={full} aria-label={`Owners: ${full}`}>
-      {item.owners.map((o) => <span key={o} className="avatar" aria-hidden="true">{o}</span>)}
+      {item.owners.map((o) => <Avatar key={o} initials={o} />)}
     </div>
   );
 }
@@ -42,7 +43,7 @@ function JobRow({ item, names, onOpen }) {
       </div>
       <Tags item={item} />
       <Owners item={item} names={names} />
-      <div className="job-due"><time dateTime={item.due} title={`Due ${item.due}`}>{item.dueLabel}</time></div>
+      <div className="job-due"><time className="due" dateTime={item.due} title={`Due ${item.due}`}>{item.dueLabel}</time></div>
     </li>
   );
 }

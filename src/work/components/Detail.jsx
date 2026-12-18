@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { formatLongDate } from "../../lib/data.js";
 import { Tags } from "./JobList.jsx";
+import Avatar from "./Avatar.jsx";
 
 const PRIORITY_LABELS = { urgent: "Urgent", high: "High", normal: "Normal", low: "Low" };
 
@@ -79,7 +80,7 @@ export default function Detail({ item, names, onClose, order = [], onOpen }) {
           <ul className="drawer-owners">
             {owners.map((p) => (
               <li key={p.initials}>
-                <span className="avatar" aria-hidden="true">{p.initials}</span>
+                <Avatar initials={p.initials} size="lg" />
                 <span>
                   <span className="drawer-owner-name">{p.name}</span>
                   {p.role && <span className="drawer-owner-role">{p.role}</span>}

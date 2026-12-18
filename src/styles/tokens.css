@@ -1,43 +1,52 @@
-/* Design tokens. One palette, two themes.
-   The starter's editorial look (warm paper, Newsreader serif) is kept on purpose:
-   the redesign changes hierarchy, not the house style. */
+/* Design tokens. Same family as the overview page: warm paper, one yellow
+   brand accent, bold grotesk numbers with italic serif accents.
+   Colour inside the work list only ever means status:
+   red = late, amber = today, purple = waiting on someone, green = done.
+   Yellow is the brand (the mark, the active nav item), never a status. */
 
 :root {
   color-scheme: light;
 
-  /* Surfaces and rules */
-  --page: #f4f1e6;
-  --surface: #fbf9f2;
-  --surface-sunk: #efebdd;
-  --sidebar: #ebe7d9;
-  --rule: #ddd8c8;
-  --rule-soft: #e6e1d2;
+  --page: #f6f3ea;
+  --surface: #fffdf8;
+  --surface-2: #f1ede1;
+  --rule: #e3ddcd;
+  --rule-soft: #ece7da;
 
-  /* Ink */
-  --ink: #23211c;
-  --ink-soft: #57534a;
+  --ink: #15140f;
+  --ink-soft: #4f4b41;
   /* muted passes WCAG AA (4.5:1) on every light surface; faint is for
      separators and other decoration only, never for text you need to read. */
-  --muted: #6e695d;
+  --muted: #6b665a;
   --faint: #8a8577;
 
-  /* Meaning. Colour is reserved for state, never decoration. */
-  --accent: #b8742f;
-  --late: #b2362a;
-  --late-bg: #f6e4df;
-  --today: #9a6a12;
-  --today-bg: #f7ecd6;
-  --stuck: #6b4ea8;
-  --stuck-bg: #ece7f7;
-  --ok: #4f7040;
-  --ok-bg: #e7eedf;
+  --brand: #ffd93d;
+  --brand-ink: #15140f;
+  --focus: #b8742f;
 
-  /* Type */
-  --serif: "Newsreader", Georgia, "Times New Roman", serif;
+  --late: #b2362a;
+  --late-bg: #fbeae5;
+  --today: #8f6210;
+  --today-bg: #f8eed8;
+  --stuck: #6b4ea8;
+  --stuck-bg: #efe9fa;
+  --ok: #4f7040;
+  --ok-bg: #e8efe0;
+
+  /* The sidebar is dark in both themes. */
+  --side-bg: #141411;
+  --side-ink: #f2efe6;
+  --side-soft: #c9c4b4;
+  --side-muted: #8f8a7a;
+  --side-hover: #201f1b;
+  --side-line: #2b2a25;
+
+  --display: "Inter Tight", "Inter", system-ui, sans-serif;
+  --serif: "Instrument Serif", Georgia, serif;
   --sans: "Inter", -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
   --mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
 
-  /* Spacing scale (4px base) — every gap in the page comes from here */
+  /* Spacing scale (4px base): every gap on the page comes from here */
   --s1: 4px;
   --s2: 8px;
   --s3: 12px;
@@ -46,60 +55,80 @@
   --s6: 32px;
   --s7: 48px;
 
-  --radius: 3px;
-  --shadow: 0 1px 2px rgba(35, 33, 28, 0.06);
+  --r-sm: 8px;
+  --r: 14px;
+  --r-lg: 20px;
+  --shadow-sm: 0 1px 2px rgba(30, 26, 12, 0.06);
+  --shadow: 0 1px 2px rgba(30, 26, 12, 0.05), 0 8px 28px rgba(30, 26, 12, 0.07);
+  --shadow-lg: 0 24px 70px rgba(30, 26, 12, 0.22);
+
+  /* Avatar tints (hue comes from the person) */
+  --av-s: 55%;
+  --av-l: 88%;
+  --av-ink-l: 28%;
 }
 
+/* Dark: used when chosen, or when the system is dark and nothing was chosen. */
 :root[data-theme="dark"] {
   color-scheme: dark;
-
-  --page: #16150f;
-  --surface: #1e1c15;
-  --surface-sunk: #121109;
-  --sidebar: #131208;
-  --rule: #332f22;
-  --rule-soft: #272419;
-
-  --ink: #ece7d6;
-  --ink-soft: #bdb7a4;
-  --muted: #8d8775;
+  --page: #0f0f0d;
+  --surface: #181815;
+  --surface-2: #121210;
+  --rule: #2b2a25;
+  --rule-soft: #22211d;
+  --ink: #f2efe6;
+  --ink-soft: #c2bdad;
+  --muted: #918c7b;
   --faint: #7d7866;
-
-  --accent: #d79a4e;
-  --late: #e8796a;
-  --late-bg: #341b17;
-  --today: #d9a84b;
-  --today-bg: #312414;
-  --stuck: #a98ce0;
-  --stuck-bg: #241d33;
-  --ok: #8fae71;
-  --ok-bg: #1d2417;
-
-  --shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --focus: #ffd93d;
+  --late: #ff7a66;
+  --late-bg: #2a1612;
+  --today: #f2b544;
+  --today-bg: #281f10;
+  --stuck: #b79cff;
+  --stuck-bg: #211b33;
+  --ok: #8fbf74;
+  --ok-bg: #172010;
+  --side-bg: #0a0a09;
+  --side-hover: #191815;
+  --side-line: #24231f;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 10px 30px rgba(0, 0, 0, 0.35);
+  --shadow-lg: 0 24px 70px rgba(0, 0, 0, 0.6);
+  --av-s: 30%;
+  --av-l: 24%;
+  --av-ink-l: 82%;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --page: #16150f;
-    --surface: #1e1c15;
-    --surface-sunk: #121109;
-    --sidebar: #131208;
-    --rule: #332f22;
-    --rule-soft: #272419;
-    --ink: #ece7d6;
-    --ink-soft: #bdb7a4;
-    --muted: #8d8775;
+    --page: #0f0f0d;
+    --surface: #181815;
+    --surface-2: #121210;
+    --rule: #2b2a25;
+    --rule-soft: #22211d;
+    --ink: #f2efe6;
+    --ink-soft: #c2bdad;
+    --muted: #918c7b;
     --faint: #7d7866;
-    --accent: #d79a4e;
-    --late: #e8796a;
-    --late-bg: #341b17;
-    --today: #d9a84b;
-    --today-bg: #312414;
-    --stuck: #a98ce0;
-    --stuck-bg: #241d33;
-    --ok: #8fae71;
-    --ok-bg: #1d2417;
-    --shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+    --focus: #ffd93d;
+    --late: #ff7a66;
+    --late-bg: #2a1612;
+    --today: #f2b544;
+    --today-bg: #281f10;
+    --stuck: #b79cff;
+    --stuck-bg: #211b33;
+    --ok: #8fbf74;
+    --ok-bg: #172010;
+    --side-bg: #0a0a09;
+    --side-hover: #191815;
+    --side-line: #24231f;
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 10px 30px rgba(0, 0, 0, 0.35);
+    --shadow-lg: 0 24px 70px rgba(0, 0, 0, 0.6);
+    --av-s: 30%;
+    --av-l: 24%;
+    --av-ink-l: 82%;
   }
 }

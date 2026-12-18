@@ -1,4 +1,5 @@
 import { FOCUS_LABELS } from "../filters.js";
+import Icon from "./Icon.jsx";
 
 const uniq = (items, key) => [...new Set(items.map((i) => i[key]))].sort();
 
@@ -23,6 +24,8 @@ export function Filters({ items, people, state, onChange, searchRef }) {
   return (
     <form className="filters" role="search" onSubmit={(e) => e.preventDefault()}>
       <label className="sr-only" htmlFor="f-query">Search jobs</label>
+      <div className="search">
+      <Icon name="search" size={16} />
       <input
         ref={searchRef}
         type="search"
@@ -33,6 +36,8 @@ export function Filters({ items, people, state, onChange, searchRef }) {
         onChange={(e) => onChange({ query: e.target.value, expanded: [] })}
         onKeyDown={(e) => { if (e.key === "Escape") onChange({ query: "" }); }}
       />
+      {!state.query && <kbd className="search-kbd" aria-hidden="true">/</kbd>}
+      </div>
       {select("client", "Client", "All clients", uniq(items, "client").map((c) => [c, c]))}
       {select("owner", "Person", "Everyone",
         people.filter((p) => owners.has(p.initials)).map((p) => [p.initials, `${p.name} (${p.role})`]))}

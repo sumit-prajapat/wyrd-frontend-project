@@ -14,16 +14,19 @@ export function summarise(items) {
   return [
     {
       id: "late", label: "Late", count: late.length,
+      split: [[hotLate, "high or urgent"], [late.length - hotLate, "other"]],
       detail: late.length
         ? `oldest ${plural(Math.abs(oldest), "day")}${hotLate ? ` · ${hotLate} high or urgent` : ""}`
         : "nothing overdue",
     },
     {
       id: "today", label: "Due today", count: today.length,
+      split: [[hotToday, "high or urgent"], [today.length - hotToday, "other"]],
       detail: today.length ? (hotToday ? `${hotToday} high or urgent` : "none urgent") : "nothing lands today",
     },
     {
       id: "stuck", label: "Waiting on someone", count: stuck.length,
+      split: [[blocked, "blocked"], [withClient, "with client"]],
       detail: stuck.length
         ? [blocked && `${blocked} blocked`, withClient && `${withClient} with client`].filter(Boolean).join(" · ")
         : "nothing held up",
@@ -51,9 +54,15 @@ export default function Answers({ tiles, focus, onFocus, disabled, sectionRef })
             onClick={() => onFocus(tile.id)}
           >
             {active && <span className="answer-clear" aria-hidden="true">✕ clear</span>}
-            <span className="answer-figure">{tile.count}</span>
             <span className="answer-label">{tile.label}</span>
+            <span className="answer-figure">{tile.count}</span>
             <span className="answer-detail">{tile.detail}</span>
+            {/* Solid part: the first half of the detail line (urgent, or blocked). */}
+            <span className="answer-bar" aria-hidden="true">
+              {tile.count > 0 && tile.split.map(([n, label], i) => (
+                <i key={label} className={i === 0 ? "is-strong" : ""} style={{ flexGrow: n }} />
+              ))}
+            </span>
           </button>
         );
       })}
