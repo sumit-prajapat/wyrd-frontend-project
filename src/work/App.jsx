@@ -10,6 +10,7 @@ import { Filters, ResultLine } from "./components/Filters.jsx";
 import JobList, { groupJobs } from "./components/JobList.jsx";
 import Detail from "./components/Detail.jsx";
 import { NoData, NoMatch, Loading, LoadError } from "./components/Messages.jsx";
+import { useShortcuts, ShortcutsHelp } from "./components/Shortcuts.jsx";
 
 // The view lives in the URL: ?state=overloaded&focus=late&client=Kestrel+Motors
 // opens exactly that, so any filtered view can be shared or bookmarked.
@@ -106,8 +107,10 @@ export default function App() {
   const [theme, setTheme] = useTheme();
   const [state, setState] = useState(stateFromUrl);
   const [openId, setOpenId] = useState(null);
+  const [helpOpen, setHelpOpen] = useState(false);
   const searchRef = useRef(null);
   const update = (patch) => setState((s) => ({ ...s, ...patch }));
+  const toggleFocus = (id) => setState((s) => ({ ...s, focus: s.focus === id ? null : id, expanded: [] }));
 
   const ready = data.status === "ready";
   const all = ready ? data.sets[state.dataset] : [];
@@ -127,6 +130,14 @@ export default function App() {
     if (key === "all") setState(cleared);
     else update({ [key]: key === "focus" ? null : key === "query" ? "" : "all" });
   }
+
+  useShortcuts({
+    enabled: ready && all.length > 0,
+    onFocus: toggleFocus,
+    onClearAll: () => setState(cleared),
+    onHelp: () => setHelpOpen(true),
+    searchRef,
+  });
 
   const clientCount = new Set(all.map((i) => i.client)).size;
   const isEmpty = ready && all.length === 0;
@@ -157,6 +168,9 @@ export default function App() {
             )}
           </header>
           <div className="controls">
+            <button type="button" className="kbd-hint" onClick={() => setHelpOpen(true)}>
+              Shortcuts <kbd>?</kbd>
+            </button>
             <ThemeSwitch choice={theme} onChange={setTheme} />
           </div>
         </div>
@@ -164,7 +178,7 @@ export default function App() {
         {ready && (
           <>
             <Answers tiles={tiles} focus={state.focus} disabled={isEmpty}
-                     onFocus={(id) => update({ focus: state.focus === id ? null : id, expanded: [] })} />
+                     onFocus={toggleFocus} />
             <Who items={base} people={data.people} owner={state.owner} onOwner={(owner) => update({ owner, expanded: [] })} />
             {!isEmpty && (
               <>
@@ -179,6 +193,7 @@ export default function App() {
       </main>
 
       <Detail item={openItem} names={ready ? data.names : new Map()} onClose={() => setOpenId(null)} />
+      <ShortcutsHelp open={helpOpen} onClose={() => setHelpOpen(false)} />
       <DemoSwitch dataset={state.dataset} onDataset={setDataset} />
     </>
   );
